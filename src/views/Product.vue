@@ -73,7 +73,7 @@
     </van-popup>
 
     <van-popup v-model:show="showStartPicker" position="bottom" round>
-      <van-date-picker @confirm="onStartConfirm" @cancel="showStartPicker = false" />
+      <van-date-picker :max-date="new Date()" @confirm="onStartConfirm" @cancel="showStartPicker = false" />
     </van-popup>
   </div>
 </template>

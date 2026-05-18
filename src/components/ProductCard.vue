@@ -34,10 +34,10 @@
       </div>
       <div class="card-row">
         <span class="label">到期日</span>
-        <span :class="{ 'text-danger': remainingDays <= 7 && remainingDays >= 0 }">
+        <span :class="{ 'text-danger': remainingDays <= 30 && remainingDays >= 0 }">
           {{ product.endDate }}
           <template v-if="product.status === 'holding'">
-            <span v-if="remainingDays > 0 && remainingDays <= 7" class="expire-warn">({{ remainingDays }}天后到期)</span>
+            <span v-if="remainingDays > 0 && remainingDays <= 30" class="expire-warn">({{ remainingDays }}天后到期)</span>
             <span v-else-if="remainingDays === 0" class="expire-warn">(今天到期)</span>
           </template>
         </span>
@@ -78,8 +78,8 @@ const progress = computed(() => {
 })
 
 const progressColor = computed(() => {
-  if (remainingDays.value <= 7) return '#ee0a24'
-  if (remainingDays.value <= 30) return '#ff976a'
+  if (remainingDays.value <= 30) return '#ee0a24'
+  if (remainingDays.value <= 60) return '#ff976a'
   return '#1989fa'
 })
 </script>

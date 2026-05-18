@@ -33,7 +33,6 @@
           :key="p.id"
           :product="p"
           :account="getAccountName(p.accountId)"
-          @click="goDetail"
           @delete="handleDelete(p)"
         />
       </div>
@@ -45,7 +44,6 @@
           :key="p.id"
           :product="p"
           :account="getAccountName(p.accountId)"
-          @click="goDetail"
           @delete="handleDelete(p)"
         />
         <van-empty v-if="store.products.length === 0" description="暂无理财产品" />
@@ -56,14 +54,14 @@
 
 <script setup>
 import { computed, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+
 import { showConfirmDialog } from 'vant'
 import { useProductStore } from '../stores/product'
 import { useAccountStore } from '../stores/account'
 import { calcExpectedEarning } from '../utils/calculator'
 import ProductCard from '../components/ProductCard.vue'
 
-const router = useRouter()
+
 const store = useProductStore()
 const accountStore = useAccountStore()
 
@@ -93,10 +91,6 @@ function formatMoney(n) {
 function getAccountName(id) {
   const a = accountStore.accounts.find(x => x.id === id)
   return a ? a.name : ''
-}
-
-function goDetail() {
-  router.push('/product')
 }
 
 async function handleDelete(product) {

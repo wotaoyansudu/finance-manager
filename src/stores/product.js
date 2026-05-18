@@ -15,7 +15,7 @@ export const useProductStore = defineStore('product', () => {
   const expiringSoon = computed(() =>
     holdingProducts.value.filter(p => {
       const days = calcRemainingDays(p.endDate)
-      return days >= 0 && days <= 7
+      return days >= 0 && days <= 30
     })
   )
 

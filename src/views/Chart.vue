@@ -59,7 +59,14 @@ const softColors = [
 ]
 
 function initCharts() {
-  const labelLayout = { hideOverlap: true, bleedMargin: 8 }
+  const outerLabel = {
+    show: true,
+    position: 'outside',
+    fontSize: 13,
+    overflow: 'break',
+    width: 80,
+    lineHeight: 18,
+  }
   const innerLabel = {
     show: true,
     position: 'inside',
@@ -76,18 +83,15 @@ function initCharts() {
     tooltip: { trigger: 'item', formatter: '{b}: {c} 元 ({d}%)' },
     series: [
       {
-        type: 'pie', radius: '72%', center: ['50%', '50%'],
-        avoidLabelOverlap: true,
+        type: 'pie', radius: ['0%', '65%'], center: ['50%', '50%'],
+        avoidLabelOverlap: false,
         itemStyle: { borderColor: '#fff', borderWidth: 2 },
         data: assetData,
-        label: {
-          show: true, position: 'outside',
-          formatter: '{b}\n{c} 元', fontSize: 14,
-        },
-        labelLayout,
+        label: { ...outerLabel, formatter: '{b}\n{c} 元' },
+        labelLayout: { hideOverlap: false },
       },
       {
-        type: 'pie', radius: '72%', center: ['50%', '50%'],
+        type: 'pie', radius: ['0%', '65%'], center: ['50%', '50%'],
         data: assetData,
         itemStyle: { color: 'transparent', borderWidth: 0 },
         label: innerLabel,
@@ -105,18 +109,15 @@ function initCharts() {
     tooltip: { trigger: 'item', formatter: '{b}: {c} 个 ({d}%)' },
     series: [
       {
-        type: 'pie', radius: '72%', center: ['50%', '50%'],
-        avoidLabelOverlap: true,
+        type: 'pie', radius: ['0%', '65%'], center: ['50%', '50%'],
+        avoidLabelOverlap: false,
         itemStyle: { borderColor: '#fff', borderWidth: 2 },
         data: maturityData,
-        label: {
-          show: true, position: 'outside',
-          formatter: '{b}\n{c} 个', fontSize: 14,
-        },
-        labelLayout,
+        label: { ...outerLabel, formatter: '{b}\n{c} 个' },
+        labelLayout: { hideOverlap: false },
       },
       {
-        type: 'pie', radius: '72%', center: ['50%', '50%'],
+        type: 'pie', radius: ['0%', '65%'], center: ['50%', '50%'],
         data: maturityData,
         itemStyle: { color: 'transparent', borderWidth: 0 },
         label: innerLabel,
