@@ -1,5 +1,29 @@
-# Vue 3 + Vite
+# 理财管家
 
-This template should help get you started developing with Vue 3 in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+个人理财管理应用，帮助追踪和管理银行理财产品。
 
-Learn more about IDE Support for Vue in the [Vue Docs Scaling up Guide](https://vuejs.org/guide/scaling-up/tooling.html#ide-support).
+## 功能
+
+- **总资产概览** — 展示总资产、预期收益，持有中/已到期/即将到期产品数量
+- **银行账户管理** — 支持多银行账户的添加与管理
+- **理财产品追踪** — 记录产品本金、年化利率、期限、到期日等核心信息
+- **到期提醒** — 首页突出显示即将到期的产品，避免错过赎回时机
+- **收益计算器** — 快速计算到期本息与预期收益
+- **图表统计** — 按银行账户统计资产分布，按时间段展示到期分布
+
+## 技术栈
+
+Vue 3 | Vite | Vant UI | Pinia | Vue Router | ECharts | Dexie (IndexedDB) | Capacitor (Android)
+
+## 快速开始
+
+```bash
+npm install
+npm run dev
+```
+
+## 构建
+
+```bash
+npm run build
+```
