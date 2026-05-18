@@ -14,8 +14,8 @@
       </div>
     </div>
     <div class="card-actions">
-      <van-icon name="edit" @click="$emit('edit', account)" />
-      <van-icon name="delete-o" @click="$emit('delete', account)" />
+      <van-icon name="edit" @click.stop="$emit('edit', account)" />
+      <van-icon name="delete-o" @click.stop="$emit('delete', account)" />
     </div>
   </div>
 </template>

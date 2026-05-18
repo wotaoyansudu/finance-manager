@@ -34,6 +34,7 @@
           :product="p"
           :account="getAccountName(p.accountId)"
           @click="goDetail"
+          @delete="handleDelete(p)"
         />
       </div>
 
@@ -45,6 +46,7 @@
           :product="p"
           :account="getAccountName(p.accountId)"
           @click="goDetail"
+          @delete="handleDelete(p)"
         />
         <van-empty v-if="store.products.length === 0" description="暂无理财产品" />
       </div>
@@ -55,6 +57,7 @@
 <script setup>
 import { computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { showConfirmDialog } from 'vant'
 import { useProductStore } from '../stores/product'
 import { useAccountStore } from '../stores/account'
 import { calcExpectedEarning } from '../utils/calculator'
@@ -94,6 +97,11 @@ function getAccountName(id) {
 
 function goDetail() {
   router.push('/product')
+}
+
+async function handleDelete(product) {
+  await showConfirmDialog({ message: `确定删除「${product.name}」？` })
+  await store.deleteProduct(product.id)
 }
 
 onMounted(async () => {

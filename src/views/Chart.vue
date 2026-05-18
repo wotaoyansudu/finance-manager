@@ -52,25 +52,79 @@ function buildMaturityData() {
   return categories.map((name, i) => ({ name, value: counts[i] })).filter(d => d.value > 0)
 }
 
+const softColors = [
+  '#7EC8E3', '#A0D9C0', '#F7C59F', '#C5A3D4',
+  '#8FC9D0', '#F5B7B1', '#E8D5B7', '#B5C9E2',
+  '#9ED5C5', '#FAD4C0', '#B8C9E8', '#D4E4C5',
+]
+
 function initCharts() {
+  const labelLayout = { hideOverlap: true, bleedMargin: 8 }
+  const innerLabel = {
+    show: true,
+    position: 'inside',
+    formatter: '{d}%',
+    fontSize: 15,
+    fontWeight: 'bold',
+    color: '#5a5a5a',
+  }
+
   const assetInstance = echarts.init(assetChart.value)
+  const assetData = buildAssetData()
   assetInstance.setOption({
-    tooltip: { trigger: 'item', formatter: '{b}: {c} 元' },
-    series: [{
-      type: 'pie', radius: ['45%', '70%'], center: ['50%', '55%'],
-      data: buildAssetData(),
-      label: { formatter: '{b}\n{c} 元' },
-    }],
+    color: softColors,
+    tooltip: { trigger: 'item', formatter: '{b}: {c} 元 ({d}%)' },
+    series: [
+      {
+        type: 'pie', radius: '72%', center: ['50%', '50%'],
+        avoidLabelOverlap: true,
+        itemStyle: { borderColor: '#fff', borderWidth: 2 },
+        data: assetData,
+        label: {
+          show: true, position: 'outside',
+          formatter: '{b}\n{c} 元', fontSize: 14,
+        },
+        labelLayout,
+      },
+      {
+        type: 'pie', radius: '72%', center: ['50%', '50%'],
+        data: assetData,
+        itemStyle: { color: 'transparent', borderWidth: 0 },
+        label: innerLabel,
+        labelLine: { show: false },
+        tooltip: { show: false },
+        silent: true,
+      },
+    ],
   })
 
   const maturityInstance = echarts.init(maturityChart.value)
+  const maturityData = buildMaturityData()
   maturityInstance.setOption({
-    tooltip: { trigger: 'item', formatter: '{b}: {c} 个' },
-    series: [{
-      type: 'pie', radius: ['45%', '70%'], center: ['50%', '55%'],
-      data: buildMaturityData(),
-      label: { formatter: '{b}\n{c} 个' },
-    }],
+    color: softColors,
+    tooltip: { trigger: 'item', formatter: '{b}: {c} 个 ({d}%)' },
+    series: [
+      {
+        type: 'pie', radius: '72%', center: ['50%', '50%'],
+        avoidLabelOverlap: true,
+        itemStyle: { borderColor: '#fff', borderWidth: 2 },
+        data: maturityData,
+        label: {
+          show: true, position: 'outside',
+          formatter: '{b}\n{c} 个', fontSize: 14,
+        },
+        labelLayout,
+      },
+      {
+        type: 'pie', radius: '72%', center: ['50%', '50%'],
+        data: maturityData,
+        itemStyle: { color: 'transparent', borderWidth: 0 },
+        label: innerLabel,
+        labelLine: { show: false },
+        tooltip: { show: false },
+        silent: true,
+      },
+    ],
   })
 }
 
@@ -92,5 +146,5 @@ onMounted(async () => {
   margin-bottom: 16px;
 }
 .chart-title { font-size: 15px; font-weight: bold; margin-bottom: 8px; }
-.chart { width: 100%; height: 260px; }
+.chart { width: 100%; height: 240px; }
 </style>
