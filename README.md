@@ -190,7 +190,7 @@ sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools"
 在终端中进入项目目录：
 
 ```bash
-cd f:\E\VSCODE\理财
+cd \理财
 ```
 
 安装所有项目依赖（需要联网，约 2–5 分钟）：
