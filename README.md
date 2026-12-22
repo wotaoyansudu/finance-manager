@@ -1,367 +1,142 @@
+<div align="center">
+
+<img src="public/icon.png" width="92" height="92" alt="理财管家图标" />
+
 # 理财管家
 
-一款专注于**银行理财产品管理**的 Android 应用，支持多银行账户管理、理财产品录入追踪、自动计算到期本息、图表统计和到期提醒。全部数据存储在本地，无需网络。
+**一款清爽、安静、纯本地离线的银行理财与定期存款管理 Android 应用**
 
-## 技术栈
+[![Latest Release](https://img.shields.io/github/v/release/wotaoyansudu/finance-manager?style=flat-square&color=C9A45C&label=Release)](https://github.com/wotaoyansudu/finance-manager/releases)
+![Platform](https://img.shields.io/badge/Android-7.0%2B-1B4332?style=flat-square&logo=android&logoColor=white)
+![Offline](https://img.shields.io/badge/%E6%95%B0%E6%8D%AE%E5%AD%98%E5%82%A8-%E7%BA%AF%E6%9C%AC%E5%9C%B0%E7%A6%BB%E7%BA%BF-2D6A4F?style=flat-square)
+![Privacy](https://img.shields.io/badge/%E9%9A%90%E7%A7%81-%E6%97%A0%E5%B9%BF%E5%91%8A%20%C2%B7%20%E9%9B%B6%E4%B8%8A%E4%BC%A0-52796F?style=flat-square)
 
-| 层面 | 技术 |
-|------|------|
-| 框架 | Vue 3 (Composition API + `<script setup>`) |
-| 构建 | Vite 8 |
-| 移动端 | Capacitor 8 (Web → Android APK) |
-| UI 组件 | Vant 4 |
-| 本地存储 | Dexie.js (IndexedDB 封装) |
-| 图表 | ECharts 5 |
-| 路由 | Vue Router 4 (Hash 模式) |
-| 状态管理 | Pinia |
-| 日期处理 | dayjs |
+告别繁琐的表格与广告满屏的金融软件，用一页纸的东方暖玉质感，清晰掌握每一笔银行理财与定期存款的本金、收益与到期日。
 
-## 功能
+[下载安装](#-下载与安装) · [核心亮点](#-核心亮点) · [功能一览](#-功能一览) · [快速上手](#-三步快速上手) · [常见问题](#-常见问题)
 
-底部 Tab 导航，五个页面：📊概览 / 💰产品 / 📈图表 / 🏦账户 / 🧮计算
+</div>
 
 ---
 
-### 📊 概览
+## ✨ 核心亮点
 
-- 显示当天日期（年月日 + 星期）
-- 总资产卡片：所有持有中产品的本金合计 + 预期收益合计
-- 统计栏：持有中数量 / 已到期数量 / 即将到期（30 天内）数量
-- 即将到期提醒：列出 30 天内到期的产品，红色标签高亮
-- 最近添加：显示最新 5 条产品记录
-- 产品卡片可直接删除
-
-### 💰 产品
-
-- Tab 切换：持有中 / 已到期，Tab 栏吸顶固定不随滚动
-- 排序规则：持有中按到期日升序（越早到期越靠前）；已到期按到期日降序（最近到期的靠前）
-- 产品名称可选填：不填则自动生成为 `银行名·本金元`
-- 期限单位可切换：年 / 月
-- 自动计算预览：填写本金、利率、存入日期、期限后，实时显示到期日、到期本息、预期收益
-- 产品卡片信息：银行、本金、年化利率、期限、到期日、到期本息、持有进度条、备注
-- 30 天内到期显示红色警告（剩余 X 天 / 今天到期）
-- 添加后自动判断状态（到期日 ≤ 今天则直接标记为"已到期"）
-- 进入页面时自动检测持有中产品是否已到期并更新状态
-
-### 📈 图表
-
-- **银行资产分布**：按银行汇总持有中产品的本金，圆盘饼图（外圈名称+金额，内圈百分比）
-- **到期时间分布**：1个月内 / 1–3个月 / 4–6个月 / 7–12个月 / 1年以上
-- 仅统计持有中的产品
-- 柔和明亮配色
-
-### 🏦 账户
-
-- 银行账户增删改查
-- 每张卡片显示：首字图标（彩色）、银行名称、卡类型、关联持有产品数、本金总额
-- 点击卡片弹出该账户的产品列表（含持有中/已到期 Tab，Tab 吸顶）
-- 编辑和删除按钮使用 `@click.stop` 阻止冒泡，不会误触弹出层
-
-### 🧮 计算
-
-- **计算收益**：输入本金、年化利率、期限 → 计算到期本息、预期收益、到期日
-- **计算利率**：输入本金、收益、期限 → 反算年化利率
-- 支持年/月两种期限单位
+- **纯本地离线，隐私归你所有**：无需注册账号、不联网、不上传任何云端服务器，所有账户与金额记录仅保存在你的手机本地。
+- **东方暖玉视觉 + 翡翠鎏金图标**：温润宣纸米白与墨绿翡翠配色，配合等宽对齐数字排版与统一顶栏结构，长时间看账也舒缓耐看。
+- **可自定义多次到期提醒，清理后台也能送达**：支持为每笔在途理财配置多个提醒时间（例如「到期前 5 天 10:00」+「到期当天 09:00」），通过 Android 系统级精确闹钟驱动，即使从最近任务划掉应用，到点依然准时通知。
+- **自然日历精确计息**：录入本金、年化利率、存入日与期限（支持天 / 月 / 年），自动按银行自然日历推算到期日、预期收益与到期本息。
+- **4 档全局字号调节**：提供「小 (90%) / 标准 (100%) / 大 (112%) / 超大 (124%)」四档整体缩放，长辈使用也能轻松阅读。
+- **一键 JSON 备份与恢复**：支持复制文本或导出 `.json` 文件，换机或重装应用前轻松带走全部台账。
 
 ---
 
-## 目录结构
+## 📱 功能一览
 
-```
-理财/
-├── src/
-│   ├── main.js                 # 入口，挂载 App、Pinia、Router，配置状态栏
-│   ├── App.vue                 # 根组件，底部 Tab 布局
-│   ├── style.css               # 全局样式
-│   ├── router/index.js         # 路由配置
-│   ├── db/
-│   │   └── index.js            # Dexie 数据库初始化
-│   ├── stores/
-│   │   ├── account.js          # 账户状态（CRUD）
-│   │   └── product.js          # 产品状态（CRUD + 到期检测 + 排序 + 即将到期）
-│   ├── views/
-│   │   ├── Home.vue            # 概览页
-│   │   ├── Product.vue         # 产品管理页
-│   │   ├── Chart.vue           # 图表统计页
-│   │   ├── Account.vue         # 银行账户页
-│   │   └── Calculator.vue      # 计算器页
-│   ├── components/
-│   │   ├── ProductCard.vue     # 产品卡片
-│   │   └── AccountCard.vue     # 账户卡片
-│   └── utils/
-│       └── calculator.js       # 核心计算函数
-├── android/                    # Capacitor Android 工程
-├── index.html
-├── package.json
-├── vite.config.js
-└── capacitor.config.json
-```
+应用底部设有五个清晰入口，覆盖日常查账、到期提醒、资产分析与个性化设置：
 
-## 数据库
+### 1. 概览 —— 资产全景一眼掌握
+- 顶部墨绿资产卡片直观呈现**持有总资产**、**预期总收益**、**在途笔数**与**30 天内即将到期笔数**。
+- 统计栏实时汇总持有中、已到期与即将到期数量。
+- 30 天内即将到期的理财自动置顶警示，下方展示最近录入的记录。
 
-### accounts（银行账户）
+### 2. 产品 —— 精简清晰的三核心卡片
+- 自动区分**持有中**（按到期日从近到远排序）与**已到期**（按最近到期排序），启动时自动刷新到期状态。
+- 每张卡片聚焦最核心的三项指标：**本金 / 预期收益 / 剩余天数**，搭配持有进度条与到期本息，信息克制清晰。
+- 添加产品支持**天 / 月 / 年**三种期限单位，产品名称可留空自动生成（如 `招商银行·100,000元`），输入时实时预览到期日与收益。
 
-| 字段 | 类型 | 说明 |
-|------|------|------|
-| id | 自增 | 主键 |
-| name | string | 银行名称 |
-| type | string | 卡类型 |
-| createdAt | ISO string | 创建时间 |
+### 3. 图表 —— 资金分布可视化
+- **银行资产分布**：按银行汇总持有本金占比，资金集中度一目了然。
+- **到期时间分布**：按「1 个月内 / 1–3 个月 / 4–6 个月 / 7–12 个月 / 1 年以上」分组统计，方便提前规划现金流。
 
-### products（理财产品）
+### 4. 账户 —— 多银行专户分类管理
+- 简洁手动录入银行名称与卡类型（如储蓄卡、理财专户），自动统计各银行在途产品数与本金总额。
+- 点击任意银行卡片即可弹出该行名下的全部持有中与已到期产品。
+- 删除含关联产品的账户时弹出二次风险提示，避免误删台账。
 
-| 字段 | 类型 | 说明 |
-|------|------|------|
-| id | 自增 | 主键 |
-| name | string | 产品名称（可自动生成） |
-| accountId | number | 关联银行账户 |
-| principal | number | 本金（元） |
-| annualRate | number | 年化利率（%） |
-| startDate | string | 存入日期 (YYYY-MM-DD) |
-| periodValue | number | 期限数值 |
-| periodUnit | string | 期限单位（年 / 月） |
-| endDate | string | 到期日期（自动计算） |
-| maturityAmount | number | 到期本息（自动计算） |
-| status | string | 状态（holding / matured） |
-| note | string | 备注 |
-| createdAt | ISO string | 创建时间 |
-
-## 核心计算
-
-采用**单利**公式：
-
-- 到期日 = 存入日 + 期限天数（年 × 365，月 × 30）
-- 年化比例 = 年 → `periodValue / 1`，月 → `periodValue / 12`
-- 预期收益 = 本金 × (年化利率 ÷ 100) × 年化比例
-- 到期本息 = 本金 + 预期收益
-- 剩余天数 = 到期日 − 今天
-- 持有进度 = 已过天数 ÷ 总天数 × 100%
-
-## 开发指南（从零开始）
-
-以下步骤适用于 Windows 系统，macOS/Linux 大同小异。
+### 5. 设置 —— 清爽多级菜单与实用工具
+- **收益计算器**：
+  - *计算收益*：输入本金、年化利率与期限，快速试算预期收益、到期本息与预计到期日。
+  - *反算年化*：输入本金、实际收益与期限，一键反算折合年化利率。
+- **数据备份与恢复**：支持一键复制 JSON 或下载 `.json` 文件备份；恢复时支持文件导入或粘贴文本，经格式校验与二次确认后事务级安全覆盖还原。
+- **到期提醒设置**：
+  - 首次进入软件自动引导申请通知权限，设置页可随时开关、重新请求权限或一键跳转系统通知设置；
+  - 支持添加最多 **10 条自定义提醒时间**（内置「到期当天 / 前 1、3、5、7、15 天 / 前 1 个月」快捷选项与 0–365 天自定义，默认 09:00 可按需修改）；
+  - 内置「发送 5 秒测试通知」按钮，方便随时验证后台提醒是否正常。
+- **字体大小**：支持 **小 (90%) / 标准 (100%) / 大 (112%) / 超大 (124%)** 四档调节，内置实时预览，全局生效并永久记住。
 
 ---
 
-### 第一步：安装必需软件
+## 📥 下载与安装
 
-在开始之前，电脑上需要安装以下工具：
+1. 前往本仓库的 [**Releases 页面**](https://github.com/wotaoyansudu/finance-manager/releases) 下载最新版的 `.apk` 安装包（如 `FinanceManager-v1.8-release.apk`）。
+2. 将安装包传至 Android 手机（系统要求 **Android 7.0 及以上**），点击安装；如系统提示，请允许「安装未知来源应用」。
+3. 首次打开应用时，建议点击「允许」授予**通知权限**，随后可在 **设置 → 到期提醒设置** 中定制你习惯的提醒时间并发送 5 秒测试通知验证。
 
-**1. Node.js（版本 18 或以上）**
-
-- 打开浏览器，访问 https://nodejs.org
-- 下载左侧的 LTS 版本（长期支持版）
-- 双击安装包，一路点"下一步"完成安装
-- 安装完成后，打开终端（Win+R 输入 `cmd` 回车），验证安装：
-
-```bash
-node -v     # 会显示版本号，如 v18.20.0
-npm -v      # 会显示版本号，如 10.5.0
-```
-
-**2. Java JDK 17**
-
-- 访问 https://adoptium.net 下载 JDK 17（选择 `.msi` 安装包）
-- 安装时勾选"设置 JAVA_HOME 环境变量"
-- 验证安装：
-
-```bash
-java -version    # 会显示 openjdk version "17.0.x"
-```
-
-**3. Android SDK（仅打包 APK 时需要）**
-
-> 如果只是在浏览器中开发预览，可以跳过这一步。只有需要生成 APK 安装包时才需要。
-
-- 下载 Android SDK Command-line Tools：
-  https://developer.android.com/studio#command-line-tools-downloads
-- 解压到某个目录，例如 `C:\Android\cmdline-tools\`
-- 设置环境变量 `ANDROID_HOME` 指向 `C:\Android\`
-- 通过 SDK Manager 安装必要组件：
-
-```bash
-sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools"
-```
+> 提示：应用采用固定正式签名发布，后续新版本可直接覆盖安装升级，无需卸载，不会丢失已有数据。
 
 ---
 
-### 第二步：打开项目并安装依赖
+## 🚀 三步快速上手
 
-在终端中进入项目目录：
-
-```bash
-cd \理财
-```
-
-安装所有项目依赖（需要联网，约 2–5 分钟）：
-
-```bash
-npm install
-```
-
-看到类似 `added 500 packages` 的提示即为成功。如果下载速度慢，可以临时使用国内镜像：
-
-```bash
-npm install --registry=https://registry.npmmirror.com
-```
+1. **添加银行账户**：切换到底部「账户」页，点击右上角「添加」，输入银行名称（如 `招商银行`、`工商银行`）与卡类型。
+2. **录入理财产品**：切换到「产品」页，点击右上角「添加」，选择银行账户并填写本金、年化利率、存入日期与期限，核对下方预览后保存。
+3. **设置提醒与定期备份**：在「设置 → 到期提醒设置」添加你的提醒时间，并定期在「设置 → 数据备份与恢复」中导出 JSON 备份存至安全位置，换机无忧。
 
 ---
 
-### 第三步：启动开发服务器（浏览器中预览）
+## ❓ 常见问题
 
-```bash
-npm run dev
-```
+<details>
+<summary><b>1. 预期收益和到期日是怎么计算的？</b></summary>
 
-启动后会输出类似：
+采用银行理财与定期存款通用的**单利**公式：
+- **到期日**：整年 / 整月按自然日历推算（例如 1 月 15 日存 6 个月，到期日为 7 月 15 日），按天或小数期限按对应天数顺延。
+- **预期收益**：`本金 × (年化利率 ÷ 100) × 年化比例`（按年为 `期限`，按月为 `期限 ÷ 12`，按天为 `期限 ÷ 365`）。
+- **到期本息**：`本金 + 预期收益`。
 
-```
-  VITE v8.x.x  ready in xxx ms
-  ➜  Local:   http://localhost:5173/
-```
+实际收益请以各银行最终结息为准，本应用用于个人日常台账追踪与参考。
 
-在浏览器打开 `http://localhost:5173` 即可看到应用。此时对代码的任何修改保存后浏览器都会**自动刷新**。
+</details>
 
-按 `Ctrl+C` 可停止开发服务器。
+<details>
+<summary><b>2. 把软件从后台划掉（清理后台）后，到时间还能收到提醒吗？</b></summary>
 
----
+可以。提醒闹钟直接交由 Android 系统 `AlarmManager` 托管，从最近任务划掉应用后到点仍会准时弹出通知。  
+你可以在 **设置 → 到期提醒设置** 中点击「发送 5 秒测试通知」，随即划掉后台亲自验证。  
+> 注意：请勿在手机系统应用信息中点击「强行停止」，Android 系统对强行停止的应用会主动清空所有待触发闹钟；如使用国产定制系统，建议允许应用通知权限与精确闹钟权限。
 
-### 第四步：构建 Web 产物
+</details>
 
-当开发完成、准备打包 APK 时，首先构建 Web 产物：
+<details>
+<summary><b>3. 卸载应用或更换手机，数据会丢失吗？</b></summary>
 
-```bash
-npm run build
-```
+会。因为本应用**不连接任何云端服务器**，所有数据仅保存在当前手机本地。卸载或换机前，请务必前往 **设置 → 数据备份与恢复** 导出备份（下载 `.json` 文件或复制 JSON 文本保存），在新手机安装后一键导入即可完整恢复。
 
-完成后会在项目根目录生成 `dist/` 文件夹，里面是所有网页资源（HTML、JS、CSS）。
+</details>
 
----
+<details>
+<summary><b>4. 觉得字太小或太大可以调整吗？</b></summary>
 
-### 第五步：同步到 Android 工程
+可以。前往底部 **设置 → 字体大小**，在「小 / 标准 / 大 / 超大」四档间自由切换，切换后全应用文字同步缩放并自动记住。
 
-将 Web 产物复制到 Android 工程中：
-
-```bash
-npx cap copy
-```
-
-这条命令会把 `dist/` 的内容拷贝到 `android/app/src/main/assets/` 目录下。
+</details>
 
 ---
 
-### 第六步：修复 Capacitor 生成的配置文件（重要）
+## 🔒 隐私与安全
 
-> ⚠️ 每次执行 `npx cap sync` 或 `npx cap add android` 后，Capacitor 会自动重写部分 Gradle 文件，导致编译出错。以下三步修复**每次都要做**。
-
-**修复 1：android/app/capacitor.build.gradle**
-
-打开该文件，找到 `JavaVersion.VERSION_21`，改为 `VERSION_17`（文件中有两处）。
-
-**修复 2：android/capacitor-cordova-android-plugins/build.gradle**
-
-打开文件，在顶部 `buildscript { repositories {` 块中添加阿里云镜像：
-
-```groovy
-maven { url 'https://maven.aliyun.com/repository/public' }
-maven { url 'https://maven.aliyun.com/repository/google' }
-maven { url 'https://maven.aliyun.com/repository/gradle-plugin' }
-maven { url 'https://maven.aliyun.com/repository/central' }
-```
-
-同样将该文件中的 `JavaVersion.VERSION_21` 改为 `VERSION_17`。
-
-**修复 3：node_modules/@capacitor/status-bar/android/build.gradle**
-
-同样添加上述 4 行阿里云镜像，并将 `VERSION_21` 改为 `VERSION_17`。
+- **零网络传输**：不收集设备信息、不上传任何账单或银行名称、无第三方统计与广告 SDK。
+- **数据完全自主**：所有记录均以明文 JSON 随时可导出，随时可带走。
 
 ---
 
-### 第七步：配置 Gradle（国内网络加速）
+## 📋 更新记录
 
-由于国内网络访问 Google 和 Gradle 官方源较慢，需要给 Gradle 配置镜像。
-
-打开 Gradle 配置目录 `C:\Users\<你的用户名>\.gradle\`，新建文件 `init.gradle`（如果不存在），写入：
-
-```groovy
-allprojects {
-    repositories {
-        maven { url 'https://maven.aliyun.com/repository/public' }
-        maven { url 'https://maven.aliyun.com/repository/google' }
-        maven { url 'https://maven.aliyun.com/repository/gradle-plugin' }
-        maven { url 'https://maven.aliyun.com/repository/central' }
-        google()
-        mavenCentral()
-    }
-}
-```
-
-同时在 `gradle/wrapper/gradle-wrapper.properties` 中将 `distributionUrl` 改为华为镜像：
-
-```
-distributionUrl=https\://mirrors.huaweicloud.com/gradle/gradle-8.14.3-bin.zip
-```
-
----
-
-### 第八步：修改版本号（每次打包前必做）
-
-打开 [android/app/build.gradle](android/app/build.gradle)，递增版本号：
-
-```groovy
-versionCode 3          // 每次 +1
-versionName "1.2"      // 只递增第二位数字（1.1 → 1.2 → 1.3 → ...）
-```
-
----
-
-### 第九步：打包 APK
-
-在项目根目录下执行：
-
-```bash
-cd android
-./gradlew assembleDebug
-```
-
-首次打包会下载 Gradle 和依赖包，需等待 5–15 分钟（视网速而定）。看到 `BUILD SUCCESSFUL` 即为成功。
-
-生成的 APK 文件位于：
-```
-android/app/build/outputs/apk/debug/app-debug.apk
-```
-
-将此文件传输到手机即可安装。
-
----
-
-### 第十步：安装到手机
-
-- **方式一（USB 连接）**：手机开启 USB 调试模式，连接电脑后执行：
-  ```bash
-  adb install android/app/build/outputs/apk/debug/app-debug.apk
-  ```
-- **方式二（直接传输）**：通过微信、QQ 等方式将 APK 发送到手机，点击安装（需允许"安装未知来源应用"）。
-
----
-
-### 常用命令速查
-
-| 命令 | 作用 |
-|------|------|
-| `npm install` | 安装项目依赖 |
-| `npm run dev` | 启动浏览器开发预览 |
-| `npm run build` | 构建 Web 产物（输出到 dist/） |
-| `npx cap copy` | 同步 Web → Android |
-| `npx cap sync` | 同步 Web + 更新插件（会重置 Gradle 配置！） |
-| `./gradlew assembleDebug` | 打包 Debug APK |
-| `./gradlew clean` | 清理构建缓存 |
-
-## 版本记录
-
-| 版本 | versionCode | 说明 |
-|------|-------------|------|
-| 1.0 | 1 | 初始版本 |
-| 1.1 | 2 | 图表优化、产品排序、账户交互修复 |
-| 1.2 | 3 | 概览页移除点击跳转、日期限制、详细 README |
-| 1.3 | 4 | 即将到期改为 30 天、图表标签换行、圆盘 65% |
+- **v1.8**
+  - 全新「东方暖玉」杂志风界面与翡翠鎏金旋转铜钱应用图标，统一各页面顶栏标题位置。
+  - 重构产品三核心卡片，精简账户录入流程，修复底部弹窗被导航栏遮挡与计算器表单对齐问题。
+  - 全新多级「设置」页，收纳收益计算器、JSON 数据备份与恢复、到期提醒设置与 4 档全局字体大小调节。
+  - 全面重写本地通知系统：首次进入引导授权、设置页开关/重新申请/一键跳系统设置、支持最多 10 条自定义多次提醒时间与 5 秒测试通知，清理后台到点仍可准时送达。
+  - 升级自然日历到期日计算与单元测试覆盖；启用固定正式签名支持后续无损覆盖升级。
+- **v1.3**：即将到期提醒扩展为 30 天内，优化图表展示与标签排版。
+- **v1.0 – v1.2**：基础银行账户管理、理财产品追踪、图表统计与收益计算器上线。

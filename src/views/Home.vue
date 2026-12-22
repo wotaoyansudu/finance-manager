@@ -1,69 +1,90 @@
 <template>
   <div class="page">
-    <van-nav-bar title="理财管家" fixed placeholder />
+    <header class="page-header">
+      <h1 class="page-title">理财管家</h1>
+      <span class="header-pill num">{{ todayDate }}</span>
+    </header>
+
     <div class="content">
-      <div class="date-header">{{ todayDate }}</div>
-      <div class="asset-card">
-        <div class="asset-label">总资产</div>
-        <div class="asset-amount">{{ formatMoney(totalAssets) }}</div>
-        <div class="asset-sub">
-          <span>预期收益 {{ formatMoney(totalEarning) }}</span>
+      <section class="hero-card">
+        <div class="hero-decor"></div>
+        <div class="hero-top">
+          <span class="hero-label">持有总资产 (元)</span>
+          <span class="hero-badge">{{ store.holdingProducts.length }} 笔在途</span>
         </div>
-      </div>
+        <div class="hero-amount num">{{ formatMoney(totalAssets) }}</div>
+        <div class="hero-footer">
+          <div>
+            <span class="hero-sub-label">预期总收益</span>
+            <span class="hero-sub-val num">+{{ formatMoney(totalEarning) }}</span>
+          </div>
+          <div class="hero-divider"></div>
+          <div>
+            <span class="hero-sub-label">30天内到期</span>
+            <span class="hero-sub-val num">{{ store.expiringSoon.length }} 笔</span>
+          </div>
+        </div>
+      </section>
 
-      <div class="summary-row">
-        <div class="summary-item">
-          <div class="summary-num">{{ store.holdingProducts.length }}</div>
-          <div class="summary-label">持有中</div>
+      <section class="stat-strip">
+        <div class="stat-cell">
+          <div class="stat-num num">{{ store.holdingProducts.length }}</div>
+          <div class="stat-label">持有中</div>
         </div>
-        <div class="summary-item">
-          <div class="summary-num">{{ store.maturedProducts.length }}</div>
-          <div class="summary-label">已到期</div>
+        <div class="stat-cell">
+          <div class="stat-num num">{{ store.maturedProducts.length }}</div>
+          <div class="stat-label">已到期</div>
         </div>
-        <div class="summary-item">
-          <div class="summary-num">{{ store.expiringSoon.length }}</div>
-          <div class="summary-label">即将到期</div>
+        <div class="stat-cell is-alert">
+          <div class="stat-num num">{{ store.expiringSoon.length }}</div>
+          <div class="stat-label">即将到期</div>
         </div>
-      </div>
+      </section>
 
-      <div class="section" v-if="store.expiringSoon.length > 0">
-        <div class="section-title">即将到期</div>
+      <section class="section" v-if="store.expiringSoon.length > 0">
+        <div class="section-head">
+          <h3 class="section-title">即将到期</h3>
+          <span class="section-hint">30 天内提醒</span>
+        </div>
         <ProductCard
           v-for="p in store.expiringSoon"
           :key="p.id"
           :product="p"
-          :account="getAccountName(p.accountId)"
+          :account="accountStore.getAccountName(p.accountId, '')"
           @delete="handleDelete(p)"
         />
-      </div>
+      </section>
 
-      <div class="section">
-        <div class="section-title">最近添加</div>
+      <section class="section">
+        <div class="section-head">
+          <h3 class="section-title">最近添加</h3>
+          <button class="section-link" type="button" @click="router.push('/product')">全部产品 ›</button>
+        </div>
         <ProductCard
           v-for="p in store.products.slice(0, 5)"
           :key="p.id"
           :product="p"
-          :account="getAccountName(p.accountId)"
+          :account="accountStore.getAccountName(p.accountId, '')"
           @delete="handleDelete(p)"
         />
         <van-empty v-if="store.products.length === 0" description="暂无理财产品" />
-      </div>
+      </section>
     </div>
   </div>
 </template>
 
 <script setup>
 import { computed, onMounted } from 'vue'
-
+import { useRouter } from 'vue-router'
 import { showConfirmDialog } from 'vant'
 import { useProductStore } from '../stores/product'
 import { useAccountStore } from '../stores/account'
-import { calcExpectedEarning } from '../utils/calculator'
+import { calcExpectedEarning, formatMoney } from '../utils/calculator'
 import ProductCard from '../components/ProductCard.vue'
-
 
 const store = useProductStore()
 const accountStore = useAccountStore()
+const router = useRouter()
 
 const todayDate = computed(() => {
   const now = new Date()
@@ -71,7 +92,7 @@ const todayDate = computed(() => {
   const m = String(now.getMonth() + 1).padStart(2, '0')
   const d = String(now.getDate()).padStart(2, '0')
   const weekDays = ['日', '一', '二', '三', '四', '五', '六']
-  return `${y}年${m}月${d}日 星期${weekDays[now.getDay()]}`
+  return `${y}年${m}月${d}日 · 星期${weekDays[now.getDay()]}`
 })
 
 const totalAssets = computed(() =>
@@ -84,56 +105,150 @@ const totalEarning = computed(() =>
   )
 )
 
-function formatMoney(n) {
-  return n.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-}
-
-function getAccountName(id) {
-  const a = accountStore.accounts.find(x => x.id === id)
-  return a ? a.name : ''
-}
-
 async function handleDelete(product) {
-  await showConfirmDialog({ message: `确定删除「${product.name}」？` })
+  try {
+    await showConfirmDialog({ message: `确定删除「${product.name}」？` })
+  } catch {
+    return
+  }
   await store.deleteProduct(product.id)
 }
 
 onMounted(async () => {
-  await accountStore.loadAccounts()
-  await store.checkMatured()
-  await store.loadProducts()
+  await accountStore.ensureLoaded()
+  await store.ensureInitialized()
 })
 </script>
 
 <style scoped>
-.content { padding: 16px 16px 30px 16px; }
-.date-header {
-  font-size: 22px;
-  font-weight: bold;
-  color: #333;
-  margin-bottom: 16px;
-  text-align: center;
+.content {
+  padding: 4px 16px 28px;
 }
-.asset-card {
-  background: linear-gradient(135deg, #1989fa, #07c160);
-  border-radius: 12px;
-  padding: 24px;
-  color: #fff;
-  margin-bottom: 16px;
+.hero-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(145deg, #163729 0%, #24533F 100%);
+  border: 1px solid rgba(201, 164, 92, 0.45);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  color: #FAF6EE;
+  margin-bottom: 14px;
+  box-shadow: var(--hero-shadow);
 }
-.asset-label { font-size: 14px; opacity: 0.8; }
-.asset-amount { font-size: 32px; font-weight: bold; margin: 8px 0; }
-.asset-sub { font-size: 13px; opacity: 0.8; }
-.summary-row {
+.hero-decor {
+  position: absolute;
+  right: -32px;
+  top: -32px;
+  width: 144px;
+  height: 144px;
+  border-radius: 50%;
+  border: 1px solid rgba(201, 164, 92, 0.36);
+  box-shadow: inset 0 0 0 18px rgba(201, 164, 92, 0.06);
+  pointer-events: none;
+}
+.hero-top {
   display: flex;
-  background: #fff;
-  border-radius: 12px;
-  padding: 16px;
-  margin-bottom: 16px;
+  justify-content: space-between;
+  align-items: center;
 }
-.summary-item { flex: 1; text-align: center; }
-.summary-num { font-size: 22px; font-weight: bold; color: #1989fa; }
-.summary-label { font-size: 12px; color: #999; margin-top: 4px; }
-.section { margin-bottom: 16px; }
-.section-title { font-size: 16px; font-weight: bold; margin-bottom: 12px; padding-left: 4px; }
+.hero-label {
+  font-size: calc(12px * var(--font-scale, 1));
+  opacity: 0.78;
+  letter-spacing: 0.03em;
+}
+.hero-badge {
+  font-size: calc(11px * var(--font-scale, 1));
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(201, 164, 92, 0.22);
+  color: #E9CFA0;
+  font-weight: 600;
+}
+.hero-amount {
+  font-family: var(--font-display);
+  font-size: calc(34px * var(--font-scale, 1));
+  font-weight: 700;
+  color: #F5E6C8;
+  letter-spacing: -0.01em;
+  margin: 10px 0 16px;
+  line-height: 1.1;
+}
+.hero-footer {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(250, 246, 238, 0.16);
+}
+.hero-sub-label {
+  display: block;
+  font-size: calc(11px * var(--font-scale, 1));
+  opacity: 0.72;
+  margin-bottom: 2px;
+}
+.hero-sub-val {
+  font-size: calc(14px * var(--font-scale, 1));
+  font-weight: 600;
+  color: #FAF6EE;
+}
+.hero-divider {
+  width: 1px;
+  height: 26px;
+  background: rgba(250, 246, 238, 0.18);
+}
+.stat-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.stat-cell {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 13px 10px;
+  text-align: center;
+  box-shadow: var(--card-shadow);
+}
+.stat-num {
+  font-size: calc(20px * var(--font-scale, 1));
+  font-weight: 700;
+  color: var(--text);
+}
+.stat-cell.is-alert .stat-num {
+  color: var(--danger);
+}
+.stat-label {
+  font-size: calc(11px * var(--font-scale, 1));
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+.section {
+  margin-bottom: 18px;
+}
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  padding: 0 2px;
+}
+.section-title {
+  font-size: calc(15px * var(--font-scale, 1));
+  font-weight: 700;
+  color: var(--text);
+}
+.section-hint {
+  font-size: calc(11px * var(--font-scale, 1));
+  color: var(--danger);
+  font-weight: 600;
+}
+.section-link {
+  border: none;
+  background: transparent;
+  font-size: calc(12px * var(--font-scale, 1));
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
 </style>

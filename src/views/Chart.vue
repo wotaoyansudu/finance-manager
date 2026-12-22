@@ -1,6 +1,9 @@
 <template>
   <div class="page">
-    <van-nav-bar title="图表统计" fixed placeholder />
+    <header class="page-header">
+      <h1 class="page-title">图表统计</h1>
+      <span class="header-pill">仅统计持有中</span>
+    </header>
     <div class="content" v-if="hasData">
       <div class="chart-box">
         <div class="chart-title">银行资产分布</div>
@@ -11,28 +14,36 @@
         <div ref="maturityChart" class="chart"></div>
       </div>
     </div>
-    <van-empty v-else description="暂无数据" />
+    <van-empty v-else description="暂无持有中的产品数据" />
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, nextTick } from 'vue'
-import * as echarts from 'echarts'
+import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
+import * as echarts from 'echarts/core'
+import { PieChart } from 'echarts/charts'
+import { TooltipComponent } from 'echarts/components'
+import { CanvasRenderer } from 'echarts/renderers'
 import { useProductStore } from '../stores/product'
 import { useAccountStore } from '../stores/account'
 import { calcRemainingDays } from '../utils/calculator'
+
+echarts.use([PieChart, TooltipComponent, CanvasRenderer])
 
 const store = useProductStore()
 const accountStore = useAccountStore()
 const assetChart = ref(null)
 const maturityChart = ref(null)
 
-const hasData = computed(() => store.products.length > 0)
+let assetInstance = null
+let maturityInstance = null
+
+const hasData = computed(() => store.holdingProducts.length > 0)
 
 function buildAssetData() {
   const groups = {}
   store.holdingProducts.forEach(p => {
-    const name = accountStore.accounts.find(a => a.id === p.accountId)?.name || '未知'
+    const name = accountStore.getAccountName(p.accountId, '未知')
     groups[name] = (groups[name] || 0) + p.principal
   })
   return Object.entries(groups).map(([name, value]) => ({ name, value }))
@@ -52,46 +63,65 @@ function buildMaturityData() {
   return categories.map((name, i) => ({ name, value: counts[i] })).filter(d => d.value > 0)
 }
 
-const softColors = [
-  '#7EC8E3', '#A0D9C0', '#F7C59F', '#C5A3D4',
-  '#8FC9D0', '#F5B7B1', '#E8D5B7', '#B5C9E2',
-  '#9ED5C5', '#FAD4C0', '#B8C9E8', '#D4E4C5',
+/* 东方暖玉杂志风专属配色板 */
+const jadeColors = [
+  '#1B4332', '#C9A45C', '#52796F', '#B84233',
+  '#8C7A5B', '#3D6B59', '#D4B475', '#6B8E78',
 ]
 
-function initCharts() {
+function disposeCharts() {
+  if (assetInstance) {
+    assetInstance.dispose()
+    assetInstance = null
+  }
+  if (maturityInstance) {
+    maturityInstance.dispose()
+    maturityInstance = null
+  }
+}
+
+function renderCharts() {
+  if (!hasData.value || !assetChart.value || !maturityChart.value) {
+    disposeCharts()
+    return
+  }
+
   const outerLabel = {
     show: true,
     position: 'outside',
-    fontSize: 13,
+    fontSize: 12,
+    color: '#1F2A24',
     overflow: 'break',
-    width: 80,
-    lineHeight: 18,
+    width: 82,
+    lineHeight: 17,
   }
   const innerLabel = {
     show: true,
     position: 'inside',
     formatter: '{d}%',
-    fontSize: 15,
+    fontSize: 12,
     fontWeight: 'bold',
-    color: '#5a5a5a',
+    color: '#FFFDF8',
   }
 
-  const assetInstance = echarts.init(assetChart.value)
+  if (!assetInstance) {
+    assetInstance = echarts.init(assetChart.value)
+  }
   const assetData = buildAssetData()
   assetInstance.setOption({
-    color: softColors,
-    tooltip: { trigger: 'item', formatter: '{b}: {c} 元 ({d}%)' },
+    color: jadeColors,
+    tooltip: { trigger: 'item', formatter: '{b}: {c} 元 ({d}%)', confine: true },
     series: [
       {
-        type: 'pie', radius: ['0%', '65%'], center: ['50%', '50%'],
-        avoidLabelOverlap: false,
-        itemStyle: { borderColor: '#fff', borderWidth: 2 },
+        type: 'pie', radius: ['38%', '68%'], center: ['50%', '50%'],
+        avoidLabelOverlap: true,
+        itemStyle: { borderColor: '#FFFDF8', borderWidth: 2, borderRadius: 4 },
         data: assetData,
         label: { ...outerLabel, formatter: '{b}\n{c} 元' },
-        labelLayout: { hideOverlap: false },
+        labelLine: { lineStyle: { color: '#C8BFA9' } },
       },
       {
-        type: 'pie', radius: ['0%', '65%'], center: ['50%', '50%'],
+        type: 'pie', radius: ['38%', '68%'], center: ['50%', '50%'],
         data: assetData,
         itemStyle: { color: 'transparent', borderWidth: 0 },
         label: innerLabel,
@@ -100,24 +130,26 @@ function initCharts() {
         silent: true,
       },
     ],
-  })
+  }, true)
 
-  const maturityInstance = echarts.init(maturityChart.value)
+  if (!maturityInstance) {
+    maturityInstance = echarts.init(maturityChart.value)
+  }
   const maturityData = buildMaturityData()
   maturityInstance.setOption({
-    color: softColors,
-    tooltip: { trigger: 'item', formatter: '{b}: {c} 个 ({d}%)' },
+    color: jadeColors.slice(1).concat(jadeColors[0]),
+    tooltip: { trigger: 'item', formatter: '{b}: {c} 个 ({d}%)', confine: true },
     series: [
       {
-        type: 'pie', radius: ['0%', '65%'], center: ['50%', '50%'],
-        avoidLabelOverlap: false,
-        itemStyle: { borderColor: '#fff', borderWidth: 2 },
+        type: 'pie', radius: ['38%', '68%'], center: ['50%', '50%'],
+        avoidLabelOverlap: true,
+        itemStyle: { borderColor: '#FFFDF8', borderWidth: 2, borderRadius: 4 },
         data: maturityData,
-        label: { ...outerLabel, formatter: '{b}\n{c} 个' },
-        labelLayout: { hideOverlap: false },
+        label: { ...outerLabel, formatter: '{b}\n{c} 笔' },
+        labelLine: { lineStyle: { color: '#C8BFA9' } },
       },
       {
-        type: 'pie', radius: ['0%', '65%'], center: ['50%', '50%'],
+        type: 'pie', radius: ['38%', '68%'], center: ['50%', '50%'],
         data: maturityData,
         itemStyle: { color: 'transparent', borderWidth: 0 },
         label: innerLabel,
@@ -126,26 +158,56 @@ function initCharts() {
         silent: true,
       },
     ],
-  })
+  }, true)
 }
 
+function handleResize() {
+  assetInstance?.resize()
+  maturityInstance?.resize()
+}
+
+watch(
+  [() => store.holdingProducts, () => accountStore.accounts],
+  async () => {
+    await nextTick()
+    renderCharts()
+  }
+)
+
 onMounted(async () => {
-  await accountStore.loadAccounts()
-  await store.checkMatured()
-  await store.loadProducts()
+  await accountStore.ensureLoaded()
+  await store.ensureInitialized()
   await nextTick()
-  if (hasData.value) initCharts()
+  renderCharts()
+  window.addEventListener('resize', handleResize)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('resize', handleResize)
+  disposeCharts()
 })
 </script>
 
 <style scoped>
-.content { padding: 16px; }
-.chart-box {
-  background: #fff;
-  border-radius: 12px;
-  padding: 16px;
-  margin-bottom: 16px;
+.content {
+  padding: 4px 16px 28px;
 }
-.chart-title { font-size: 15px; font-weight: bold; margin-bottom: 8px; }
-.chart { width: 100%; height: 240px; }
+.chart-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: var(--card-shadow);
+}
+.chart-title {
+  font-size: calc(15px * var(--font-scale, 1));
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+.chart {
+  width: 100%;
+  height: 248px;
+}
 </style>

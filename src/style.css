@@ -2,6 +2,75 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+  --font-scale: 1;
+  /* 东方暖玉杂志风 Design Tokens */
+  --font-display: "Songti SC", "Noto Serif SC", "STSong", Georgia, serif;
+  --font-body: "PingFang SC", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+
+  --bg: #F6F2EA;
+  --surface: #FFFDF8;
+  --surface-alt: #EFE9DD;
+  --text: #1F2A24;
+  --text-muted: #787368;
+  --border: #E5DEC9;
+
+  --accent: #1B4332;
+  --accent-light: #24533F;
+  --accent-fg: #FAF6EE;
+  --accent-soft: #E9F0EB;
+  --gold: #C9A45C;
+  --gold-soft: #F3ECDC;
+  --gold-text: #7B5D27;
+  --positive: #2D6A4F;
+  --danger: #B84233;
+  --danger-border: rgba(184, 66, 51, 0.36);
+
+  --card-shadow: 0 2px 10px rgba(68, 56, 36, 0.045);
+  --hero-shadow: 0 14px 30px rgba(27, 67, 50, 0.18);
+
+  --radius-lg: 20px;
+  --radius-md: 16px;
+  --radius-sm: 11px;
+
+  /* Vant 主题令牌同步 */
+  --van-primary-color: #1B4332;
+  --van-success-color: #2D6A4F;
+  --van-danger-color: #B84233;
+  --van-warning-color: #C9A45C;
+  --van-background: #F6F2EA;
+  --van-background-2: #FFFDF8;
+  --van-text-color: #1F2A24;
+  --van-text-color-2: #5E5A50;
+  --van-text-color-3: #8E887B;
+  --van-border-color: #E5DEC9;
+  --van-cell-background: #FFFDF8;
+  --van-popup-background: #FFFDF8;
+  --van-dialog-background: #FFFDF8;
+  --van-tabs-nav-background: #F6F2EA;
+  --van-tab-active-text-color: #1B4332;
+  --van-tab-text-color: #787368;
+  --van-tabs-bottom-bar-color: #1B4332;
+  --van-tabbar-background: rgba(255, 253, 248, 0.96);
+  --van-tabbar-item-active-color: #1B4332;
+  --van-tabbar-item-text-color: #9D9688;
+
+  /* Vant 全局字号随 --font-scale 联动 */
+  --van-font-size-xs: calc(10px * var(--font-scale, 1));
+  --van-font-size-sm: calc(12px * var(--font-scale, 1));
+  --van-font-size-md: calc(14px * var(--font-scale, 1));
+  --van-font-size-lg: calc(16px * var(--font-scale, 1));
+  --van-cell-font-size: calc(14px * var(--font-scale, 1));
+  --van-button-normal-font-size: calc(14px * var(--font-scale, 1));
+  --van-button-small-font-size: calc(12px * var(--font-scale, 1));
+  --van-tabbar-item-font-size: calc(12px * var(--font-scale, 1));
+  --van-dialog-font-size: calc(16px * var(--font-scale, 1));
+  --van-dialog-message-font-size: calc(14px * var(--font-scale, 1));
+  --van-picker-option-font-size: calc(16px * var(--font-scale, 1));
+  --van-empty-description-font-size: calc(14px * var(--font-scale, 1));
 }
 
 html, body {
@@ -10,11 +79,140 @@ html, body {
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+  font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
-  background: #f7f8fa;
+  background: var(--bg);
+  color: var(--text);
 }
 
-:root {
-  --van-primary-color: #1989fa;
+input,
+textarea,
+button,
+select {
+  font-family: inherit;
+}
+
+.van-field__control,
+.van-field__label,
+.van-radio__label,
+.van-cell {
+  font-family: var(--font-body);
+  font-size: calc(14px * var(--font-scale, 1));
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+.page-header {
+  height: 60px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  background: var(--bg);
+}
+
+.page-title {
+  font-family: var(--font-display);
+  font-size: calc(22px * var(--font-scale, 1));
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--text);
+  line-height: 1.25;
+}
+
+.header-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-size: calc(12px * var(--font-scale, 1));
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--card-shadow);
+  cursor: pointer;
+}
+
+.header-btn.is-primary {
+  background: var(--accent);
+  color: var(--accent-fg);
+  border-color: transparent;
+}
+
+.header-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.header-pill {
+  font-size: calc(11px * var(--font-scale, 1));
+  color: var(--text-muted);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.seg-wrap {
+  padding: 0 16px 12px;
+  flex-shrink: 0;
+}
+
+.seg-control {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #EAE3D5;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 3px;
+}
+
+.seg-btn {
+  border: none;
+  background: transparent;
+  padding: 8px 10px;
+  font-size: calc(13px * var(--font-scale, 1));
+  font-weight: 600;
+  color: var(--text-muted);
+  border-radius: 9px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.seg-btn.active {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 1px 4px rgba(68, 56, 36, 0.08);
+}
+
+.sub-head-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.back-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: var(--card-shadow);
+  flex-shrink: 0;
+}
+
+.back-btn svg {
+  width: 18px;
+  height: 18px;
 }

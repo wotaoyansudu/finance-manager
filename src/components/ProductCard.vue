@@ -1,67 +1,64 @@
 <template>
-  <div class="card" :class="{ expired: product.status === 'matured' }" @click="$emit('click')">
-    <div class="card-top">
-      <div class="card-name">
-        <span class="status-dot" :class="product.status"></span>
-        {{ product.name }}
+  <article
+    class="p-card"
+    :class="{ 'is-matured': product.status === 'matured', 'is-urgent': isUrgent }"
+    @click="$emit('click')"
+  >
+    <div class="p-head">
+      <div class="p-title-group">
+        <span class="p-bank-pill">{{ account || '未知银行' }}</span>
+        <h4 class="p-name">{{ product.name }}</h4>
       </div>
-      <div class="card-top-right">
-        <span class="btn-delete" @click.stop="$emit('delete')">
-          <van-icon name="delete-o" size="18" />
-          删除
-        </span>
-        <van-tag :type="product.status === 'holding' ? 'primary' : 'default'" size="medium">
-          {{ product.status === 'holding' ? '持有中' : '已到期' }}
-        </van-tag>
+      <div class="p-head-right">
+        <span class="p-rate num">{{ Number(product.annualRate).toFixed(2) }}%</span>
+        <button class="btn-delete" type="button" aria-label="删除" @click.stop="$emit('delete')">
+          <van-icon name="delete-o" size="16" />
+        </button>
       </div>
     </div>
-    <div class="card-body">
-      <div class="card-row">
-        <span class="label">银行</span>
-        <span>{{ account || '未知' }}</span>
+
+    <div class="p-metrics">
+      <div class="p-metric">
+        <span class="p-metric-label">本金 (元)</span>
+        <span class="p-metric-val num">{{ formatMoney(product.principal) }}</span>
       </div>
-      <div class="card-row">
-        <span class="label">本金</span>
-        <span class="money">{{ product.principal.toLocaleString() }} 元</span>
+      <div class="p-metric">
+        <span class="p-metric-label">预期收益 (元)</span>
+        <span class="p-metric-val is-positive num">+{{ formatMoney(expectedEarning) }}</span>
       </div>
-      <div class="card-row">
-        <span class="label">年化利率</span>
-        <span>{{ product.annualRate }}%</span>
-      </div>
-      <div class="card-row">
-        <span class="label">期限</span>
-        <span>{{ product.periodValue }} {{ product.periodUnit }}</span>
-      </div>
-      <div class="card-row">
-        <span class="label">到期日</span>
-        <span :class="{ 'text-danger': remainingDays <= 30 && remainingDays >= 0 }">
-          {{ product.endDate }}
-          <template v-if="product.status === 'holding'">
-            <span v-if="remainingDays > 0 && remainingDays <= 30" class="expire-warn">({{ remainingDays }}天后到期)</span>
-            <span v-else-if="remainingDays === 0" class="expire-warn">(今天到期)</span>
-          </template>
+      <div class="p-metric is-right">
+        <span class="p-metric-label">{{ product.status === 'matured' ? '状态' : '剩余天数' }}</span>
+        <span class="p-metric-val num" :class="{ 'is-danger': isUrgent }">
+          {{ countdownText }}
         </span>
       </div>
-      <div class="card-row">
-        <span class="label">到期本息</span>
-        <span class="money highlight">{{ product.maturityAmount.toLocaleString('zh-CN', { minimumFractionDigits: 2 }) }} 元</span>
+    </div>
+
+    <div class="p-progress-wrap" v-if="product.status === 'holding'">
+      <div class="p-progress-track">
+        <div
+          class="p-progress-fill"
+          :class="{ 'is-danger': isUrgent }"
+          :style="{ width: progress + '%' }"
+        ></div>
       </div>
-      <div class="card-row progress-row" v-if="product.status === 'holding'">
-        <span class="label">持有进度</span>
-        <div class="progress-wrap">
-          <van-progress :percentage="progress" :color="progressColor" />
-        </div>
+      <div class="p-meta">
+        <span>{{ product.periodValue }} {{ product.periodUnit }} · 到期 {{ product.endDate }}</span>
+        <span class="num">本息 {{ formatMoney(product.maturityAmount) }}</span>
       </div>
     </div>
-    <div class="card-footer" v-if="product.note">
-      <span class="note">{{ product.note }}</span>
+    <div class="p-meta is-matured-meta" v-else>
+      <span>{{ product.periodValue }} {{ product.periodUnit }} · 已于 {{ product.endDate }} 到期</span>
+      <span class="num">实收 {{ formatMoney(product.maturityAmount) }}</span>
     </div>
-  </div>
+
+    <div class="p-note" v-if="product.note">{{ product.note }}</div>
+  </article>
 </template>
 
 <script setup>
 import { computed } from 'vue'
-import { calcRemainingDays, calcProgress } from '../utils/calculator'
+import { calcRemainingDays, calcProgress, calcExpectedEarning, formatMoney } from '../utils/calculator'
 
 const props = defineProps({
   product: Object,
@@ -72,76 +69,167 @@ defineEmits(['click', 'delete'])
 
 const remainingDays = computed(() => calcRemainingDays(props.product.endDate))
 
+const isUrgent = computed(() =>
+  props.product.status === 'holding' && remainingDays.value >= 0 && remainingDays.value <= 30
+)
+
+const expectedEarning = computed(() =>
+  calcExpectedEarning(
+    props.product.principal,
+    props.product.annualRate,
+    props.product.periodValue,
+    props.product.periodUnit
+  )
+)
+
+const countdownText = computed(() => {
+  if (props.product.status === 'matured') return '已到期'
+  if (remainingDays.value <= 0) return '今日到期'
+  return `${remainingDays.value} 天`
+})
+
 const progress = computed(() => {
   if (props.product.status === 'matured') return 100
   return calcProgress(props.product.startDate, props.product.endDate)
 })
-
-const progressColor = computed(() => {
-  if (remainingDays.value <= 30) return '#ee0a24'
-  if (remainingDays.value <= 60) return '#ff976a'
-  return '#1989fa'
-})
 </script>
 
 <style scoped>
-.card {
-  background: #fff;
-  border-radius: 12px;
-  padding: 14px 16px;
+.p-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 15px;
   margin-bottom: 12px;
-  position: relative;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  box-shadow: var(--card-shadow);
 }
-.card.expired { opacity: 0.75; }
-.card-top {
+.p-card.is-matured {
+  opacity: 0.74;
+}
+.p-card.is-urgent {
+  border-color: var(--danger-border);
+}
+.p-head {
   display: flex;
+  align-items: flex-start;
   justify-content: space-between;
-  align-items: center;
+  gap: 10px;
   margin-bottom: 12px;
 }
-.card-top-right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.p-title-group {
+  min-width: 0;
+  flex: 1;
 }
-.card-name {
-  font-size: 16px;
-  font-weight: bold;
+.p-bank-pill {
+  display: inline-block;
+  font-size: calc(11px * var(--font-scale, 1));
+  font-weight: 600;
+  color: var(--gold-text);
+  background: var(--gold-soft);
+  padding: 2px 8px;
+  border-radius: 6px;
+  margin-bottom: 5px;
+}
+.p-name {
+  font-size: calc(15px * var(--font-scale, 1));
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.p-head-right {
   display: flex;
   align-items: center;
   gap: 6px;
-  flex: 1;
-  min-width: 0;
-}
-.status-dot {
-  width: 8px; height: 8px; border-radius: 50%;
   flex-shrink: 0;
 }
-.status-dot.holding { background: #1989fa; }
-.status-dot.matured { background: #999; }
+.p-rate {
+  font-size: calc(13px * var(--font-scale, 1));
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 4px 8px;
+  border-radius: 8px;
+}
 .btn-delete {
-  display: flex;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  display: inline-flex;
   align-items: center;
-  gap: 2px;
-  font-size: 12px;
-  color: #ee0a24;
+  justify-content: center;
   cursor: pointer;
-  white-space: nowrap;
 }
-.card-body { display: flex; flex-direction: column; gap: 8px; }
-.card-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
-.card-row .label { color: #999; flex-shrink: 0; }
-.progress-row { gap: 8px; }
-.progress-wrap { flex: 1; padding-right: 4px; }
-.money { font-weight: 500; }
-.money.highlight { color: #1989fa; font-weight: bold; font-size: 15px; }
-.text-danger { color: #ee0a24; }
-.expire-warn {
-  color: #ee0a24;
-  font-size: 12px;
-  margin-left: 4px;
+.btn-delete:active {
+  color: var(--danger);
+  background: rgba(184, 66, 51, 0.08);
 }
-.card-footer { margin-top: 10px; }
-.note { font-size: 12px; color: #999; background: #f7f8fa; padding: 4px 8px; border-radius: 4px; }
+.p-metrics {
+  display: grid;
+  grid-template-columns: 1.15fr 1.1fr 0.85fr;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px dashed var(--border);
+  border-bottom: 1px dashed var(--border);
+}
+.p-metric.is-right {
+  text-align: right;
+}
+.p-metric-label {
+  display: block;
+  font-size: calc(11px * var(--font-scale, 1));
+  color: var(--text-muted);
+  margin-bottom: 3px;
+}
+.p-metric-val {
+  display: block;
+  font-size: calc(15px * var(--font-scale, 1));
+  font-weight: 700;
+  color: var(--text);
+}
+.p-metric-val.is-positive {
+  color: var(--positive);
+}
+.p-metric-val.is-danger {
+  color: var(--danger);
+}
+.p-progress-wrap {
+  margin-top: 10px;
+}
+.p-progress-track {
+  height: 5px;
+  border-radius: 999px;
+  background: #EAE3D2;
+  overflow: hidden;
+  margin-bottom: 7px;
+}
+.p-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2D6A4F, #C9A45C);
+}
+.p-progress-fill.is-danger {
+  background: var(--danger);
+}
+.p-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: calc(11px * var(--font-scale, 1));
+  color: var(--text-muted);
+}
+.p-meta.is-matured-meta {
+  margin-top: 10px;
+}
+.p-note {
+  margin-top: 8px;
+  font-size: calc(12px * var(--font-scale, 1));
+  color: var(--text-muted);
+  background: var(--surface-alt);
+  padding: 5px 9px;
+  border-radius: 7px;
+}
 </style>

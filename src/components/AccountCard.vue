@@ -1,27 +1,32 @@
 <template>
-  <div class="card" @click="$emit('click', account)">
-    <div class="card-left">
-      <div class="bank-icon" :style="{ background: iconColor }">{{ account.name.charAt(0) }}</div>
-    </div>
+  <article class="acc-card" @click="$emit('click', account)">
+    <div class="bank-icon" :style="{ background: iconColor }">{{ account.name.charAt(0) }}</div>
     <div class="card-body">
       <div class="bank-name">{{ account.name }}</div>
       <div class="bank-info">
         <span>{{ account.type || '银行账户' }}</span>
         <span> · </span>
-        <span>{{ productCount }} 个产品</span>
-        <span> · </span>
-        <span class="amount">{{ totalPrincipal.toLocaleString() }} 元</span>
+        <span>{{ productCount }} 个在途</span>
       </div>
     </div>
-    <div class="card-actions">
-      <van-icon name="edit" @click.stop="$emit('edit', account)" />
-      <van-icon name="delete-o" @click.stop="$emit('delete', account)" />
+    <div class="card-right">
+      <div class="amount num">{{ formatMoney(totalPrincipal) }}</div>
+      <div class="amount-unit">本金 (元)</div>
     </div>
-  </div>
+    <div class="card-actions">
+      <button class="act-btn" type="button" aria-label="编辑" @click.stop="$emit('edit', account)">
+        <van-icon name="edit" size="16" />
+      </button>
+      <button class="act-btn is-del" type="button" aria-label="删除" @click.stop="$emit('delete', account)">
+        <van-icon name="delete-o" size="16" />
+      </button>
+    </div>
+  </article>
 </template>
 
 <script setup>
 import { computed } from 'vue'
+import { formatMoney } from '../utils/calculator'
 
 const props = defineProps({
   account: Object,
@@ -31,47 +36,89 @@ const props = defineProps({
 
 defineEmits(['edit', 'delete', 'click'])
 
-const colors = ['#1989fa', '#07c160', '#ff976a', '#ee0a24', '#9b59b6', '#3498db', '#1abc9c']
+const colors = ['#1B4332', '#9B4D3E', '#2C5E7A', '#8C6D3F', '#4A6B5D', '#7A4E68', '#3B6E5C']
 const iconColor = computed(() =>
   colors[props.account.id % colors.length]
 )
 </script>
 
 <style scoped>
-.card {
-  background: #fff;
-  border-radius: 12px;
-  padding: 16px;
+.acc-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 15px 14px;
   margin-bottom: 12px;
   display: flex;
   align-items: center;
   gap: 12px;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  box-shadow: var(--card-shadow);
   cursor: pointer;
 }
 .bank-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  color: #fff;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  color: #FAF6EE;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 20px;
-  font-weight: bold;
+  font-family: var(--font-display);
+  font-size: calc(19px * var(--font-scale, 1));
+  font-weight: 700;
   flex-shrink: 0;
 }
-.card-body { flex: 1; }
-.bank-name { font-size: 16px; font-weight: bold; margin-bottom: 4px; }
-.bank-info { font-size: 13px; color: #999; }
-.amount { color: #1989fa; font-weight: 500; }
+.card-body {
+  flex: 1;
+  min-width: 0;
+}
+.bank-name {
+  font-size: calc(15px * var(--font-scale, 1));
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bank-info {
+  font-size: calc(12px * var(--font-scale, 1));
+  color: var(--text-muted);
+}
+.card-right {
+  text-align: right;
+  flex-shrink: 0;
+}
+.amount {
+  font-size: calc(15px * var(--font-scale, 1));
+  font-weight: 700;
+  color: var(--accent);
+}
+.amount-unit {
+  font-size: calc(10px * var(--font-scale, 1));
+  color: var(--text-muted);
+  margin-top: 2px;
+}
 .card-actions {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  color: #999;
-  font-size: 18px;
+  gap: 6px;
+  padding-left: 6px;
+  border-left: 1px solid var(--border);
 }
-.card-actions i { cursor: pointer; }
-.card-actions i:last-child { color: #ee0a24; }
+.act-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.act-btn.is-del {
+  color: var(--danger);
+}
 </style>

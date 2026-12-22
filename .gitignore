@@ -7,18 +7,40 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
+# Dependencies & Build
+node_modules/
+dist/
+dist-ssr/
 *.local
 
-# Editor directories and files
+# Editor & OS
 .vscode/*
 !.vscode/extensions.json
-.idea
+.idea/
+android/.idea/
+*.iml
 .DS_Store
+Thumbs.db
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
+
+# Android & Signing
+android/.gradle/
+android/local.properties
+android/build/
+android/app/build/
+android/captures/
+android/app/debug.keystore
+*.keystore
+*.jks
+keystore/
+release-apk/
+
+# Local Agent & Temporary Files
+.claude/
+preview/
+tmp/
+*.tmp
