@@ -6,7 +6,7 @@
 
 **一款清爽、安静、纯本地离线的银行理财与定期存款管理 Android 应用**
 
-[![Latest Release](https://img.shields.io/github/v/release/wotaoyansudu/finance-manager?style=flat-square&color=C9A45C&label=Release)](https://github.com/wotaoyansudu/finance-manager/releases)
+[![Release](https://img.shields.io/badge/Release-v1.8-C9A45C?style=flat-square)](https://github.com/wotaoyansudu/finance-manager/releases)
 ![Platform](https://img.shields.io/badge/Android-7.0%2B-1B4332?style=flat-square&logo=android&logoColor=white)
 ![Offline](https://img.shields.io/badge/%E6%95%B0%E6%8D%AE%E5%AD%98%E5%82%A8-%E7%BA%AF%E6%9C%AC%E5%9C%B0%E7%A6%BB%E7%BA%BF-2D6A4F?style=flat-square)
 ![Privacy](https://img.shields.io/badge/%E9%9A%90%E7%A7%81-%E6%97%A0%E5%B9%BF%E5%91%8A%20%C2%B7%20%E9%9B%B6%E4%B8%8A%E4%BC%A0-52796F?style=flat-square)
