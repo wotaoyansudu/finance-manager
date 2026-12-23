@@ -4,7 +4,7 @@ export const GITHUB_OWNER = 'wotaoyansudu'
 export const GITHUB_REPO = 'finance-manager'
 export const GITHUB_RELEASES_URL = `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases`
 export const GITHUB_LATEST_API = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/releases/latest`
-export const FALLBACK_APP_VERSION = '2.0'
+export const FALLBACK_APP_VERSION = '2.0.1'
 
 const AppSettings = registerPlugin('AppSettings')
 
@@ -104,29 +104,6 @@ export async function checkLatestRelease(timeoutMs = 12000) {
     throw err
   } finally {
     clearTimeout(timer)
-  }
-}
-
-export async function downloadAndInstallUpdate(apkUrl, fileName, onProgress) {
-  if (!Capacitor.isNativePlatform()) {
-    window.open(apkUrl || GITHUB_RELEASES_URL, '_blank', 'noopener')
-    return { status: 'browser' }
-  }
-  let handle = null
-  try {
-    if (typeof onProgress === 'function') {
-      handle = await AppSettings.addListener('updateDownloadProgress', (event) => {
-        onProgress(event)
-      })
-    }
-    return await AppSettings.downloadAndInstallApk({
-      url: apkUrl,
-      fileName: fileName || 'FinanceManager-update.apk',
-    })
-  } finally {
-    if (handle && typeof handle.remove === 'function') {
-      await handle.remove()
-    }
   }
 }
 

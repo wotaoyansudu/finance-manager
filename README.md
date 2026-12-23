@@ -6,7 +6,7 @@
 
 **一款清爽、安静、纯本地离线的银行理财与定期存款管理 Android 应用**
 
-[![Release](https://img.shields.io/badge/Release-v2.0-C9A45C?style=flat-square)](https://github.com/wotaoyansudu/finance-manager/releases)
+[![Release](https://img.shields.io/badge/Release-v2.0.1-C9A45C?style=flat-square)](https://github.com/wotaoyansudu/finance-manager/releases)
 ![Platform](https://img.shields.io/badge/Android-7.0%2B-1B4332?style=flat-square&logo=android&logoColor=white)
 ![Offline](https://img.shields.io/badge/%E6%95%B0%E6%8D%AE%E5%AD%98%E5%82%A8-%E7%BA%AF%E6%9C%AC%E5%9C%B0%E7%A6%BB%E7%BA%BF-2D6A4F?style=flat-square)
 ![Privacy](https://img.shields.io/badge/%E9%9A%90%E7%A7%81-%E6%97%A0%E5%B9%BF%E5%91%8A%20%C2%B7%20%E9%9B%B6%E4%B8%8A%E4%BC%A0-52796F?style=flat-square)
@@ -63,13 +63,13 @@
   - 支持添加最多 **10 条自定义提醒时间**（内置「到期当天 / 前 1、3、5、7、15 天 / 前 1 个月」快捷选项与 0–365 天自定义，默认 09:00 可按需修改）；
   - 内置「发送 5 秒测试通知」按钮，方便随时验证后台提醒是否正常。
 - **字体大小**：支持 **小 (90%) / 标准 (100%) / 大 (112%) / 超大 (124%)** 四档调节，内置实时预览，全局生效并永久记住。
-- **检查更新**：仅在手动点击时连接 GitHub Releases 检测最新版本，支持应用内查看更新日志、实时进度下载 APK 并调起系统安装器无损覆盖升级（平时仍保持零联网）。
+- **检查更新**：仅在手动点击时连接 GitHub Releases 检测最新版本，发现新版后展示更新日志并一键跳转系统浏览器下载安装（不申请敏感的「安装未知应用」权限，平时保持零联网）。
 
 ---
 
 ## 📥 下载与安装
 
-1. 前往本仓库的 [**Releases 页面**](https://github.com/wotaoyansudu/finance-manager/releases) 下载最新版的 `.apk` 安装包（如 `FinanceManager-v2.0-release.apk`）。
+1. 前往本仓库的 [**Releases 页面**](https://github.com/wotaoyansudu/finance-manager/releases) 下载最新版的 `.apk` 安装包（如 `FinanceManager-v2.0.1-release.apk`）。
 2. 将安装包传至 Android 手机（系统要求 **Android 7.0 及以上**），点击安装；如系统提示，请允许「安装未知来源应用」。
 3. 首次打开应用时，建议点击「允许」授予**通知权限**，随后可在 **设置 → 到期提醒设置** 中定制你习惯的提醒时间并发送 5 秒测试通知验证。
 
@@ -133,6 +133,8 @@
 
 ## 📋 更新记录
 
+- **v2.0.1**
+  - 移除敏感权限 `REQUEST_INSTALL_PACKAGES`（消除手机安装安全检测的「涉及敏感权限」提示），「检查更新」改为在应用内查看更新日志后一键调用系统浏览器下载新版安装包。
 - **v2.0**
   - 重构后台到期提醒唤醒架构：采用 Android 14/15 推荐的 `AlarmManager.setAlarmClock` + `PendingIntent.getForegroundService` + 短时 `ReminderTriggerService`（`shortService` + 5 秒 `WakeLock`），闹钟 Intent 仅传递纯文本字段，无需开启「自启动」或「忽略电池优化」，即可绕过系统后台缓存冻结准时发送通知并在 50ms 内自动结束服务。
 - **v1.9**

@@ -121,27 +121,18 @@
           {{ updateInfo.latest.notes }}
         </div>
 
-        <div class="download-progress" v-if="downloading">
-          <div class="progress-bar-bg">
-            <div class="progress-bar-fill" :style="{ width: `${downloadPercent}%` }"></div>
-          </div>
-          <span class="progress-text num">正在下载安装包 {{ downloadPercent }}%</span>
-        </div>
-
         <div class="update-actions">
           <van-button
             v-if="updateInfo.latest.apkUrl"
             round
             block
             type="primary"
-            :loading="downloading"
-            loading-text="正在下载..."
-            @click="handleDownloadUpdate"
+            @click="handleDownloadApk"
           >
-            立即下载并安装
+            浏览器下载新版安装包
           </van-button>
-          <van-button round block plain type="primary" :disabled="downloading" @click="handleOpenReleasePage">
-            在浏览器中打开下载页
+          <van-button round block plain type="primary" @click="handleOpenReleasePage">
+            查看 GitHub 发布页
           </van-button>
         </div>
       </div>
@@ -161,7 +152,6 @@ import {
   FALLBACK_APP_VERSION,
   getCurrentAppVersion,
   checkLatestRelease,
-  downloadAndInstallUpdate,
   openReleasePage,
   formatFileSize,
 } from '../utils/updater'
@@ -177,8 +167,6 @@ const currentVersion = ref(FALLBACK_APP_VERSION)
 const checkingUpdate = ref(false)
 const updateInfo = ref(null)
 const showUpdateModal = ref(false)
-const downloading = ref(false)
-const downloadPercent = ref(0)
 
 const notifSummary = computed(() => {
   if (!notifEnabled.value) return '已关闭'
@@ -204,27 +192,14 @@ async function handleCheckUpdate() {
   }
 }
 
-async function handleDownloadUpdate() {
-  const latest = updateInfo.value?.latest
-  if (!latest?.apkUrl || downloading.value) return
-  downloading.value = true
-  downloadPercent.value = 0
+async function handleDownloadApk() {
+  const apkUrl = updateInfo.value?.latest?.apkUrl
+  if (!apkUrl) return
   try {
-    const res = await downloadAndInstallUpdate(latest.apkUrl, latest.apkName, (ev) => {
-      if (typeof ev?.progress === 'number') {
-        downloadPercent.value = ev.progress
-      }
-    })
-    if (res?.status === 'need_install_permission') {
-      showToast('请先允许「安装未知应用」权限，返回后再点下载')
-    } else if (res?.status === 'installing') {
-      showToast('下载完成，正在调起系统安装')
-      showUpdateModal.value = false
-    }
-  } catch (err) {
-    showToast(err?.message || '下载失败，可尝试使用浏览器下载')
-  } finally {
-    downloading.value = false
+    await openReleasePage(apkUrl)
+    showUpdateModal.value = false
+  } catch {
+    showToast('无法打开浏览器下载')
   }
 }
 
