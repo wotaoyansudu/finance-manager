@@ -4,7 +4,7 @@ export const GITHUB_OWNER = 'wotaoyansudu'
 export const GITHUB_REPO = 'finance-manager'
 export const GITHUB_RELEASES_URL = `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases`
 export const GITHUB_LATEST_API = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/releases/latest`
-export const FALLBACK_APP_VERSION = '1.9'
+export const FALLBACK_APP_VERSION = '2.0'
 
 const AppSettings = registerPlugin('AppSettings')
 

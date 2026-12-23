@@ -316,15 +316,56 @@ public class LocalNotificationManager {
         return intent;
     }
 
+    private PendingIntent createReminderTriggerPendingIntent(LocalNotification request) {
+        Intent serviceIntent = new Intent();
+        serviceIntent.setClassName(context.getPackageName(), "com.finance.manager.ReminderTriggerService");
+        serviceIntent.setAction("com.finance.manager.ACTION_REMINDER_TRIGGER");
+        serviceIntent.setPackage(context.getPackageName());
+        serviceIntent.putExtra("reminder_id", request.getId());
+        serviceIntent.putExtra("reminder_title", request.getTitle());
+        serviceIntent.putExtra("reminder_body", request.getBody());
+        serviceIntent.putExtra(
+            "reminder_channel_id",
+            request.getChannelId() != null ? request.getChannelId() : DEFAULT_NOTIFICATION_CHANNEL_ID
+        );
+
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            flags = flags | PendingIntent.FLAG_IMMUTABLE;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            return PendingIntent.getForegroundService(context, request.getId(), serviceIntent, flags);
+        }
+        return PendingIntent.getService(context, request.getId(), serviceIntent, flags);
+    }
+
     /**
      * Build a notification trigger, such as triggering each N seconds, or
      * on a certain date "shape" (such as every first of the month)
      */
-    // TODO support different AlarmManager.RTC modes depending on priority
     private void triggerScheduledNotification(Notification notification, LocalNotification request) {
         AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         LocalNotificationSchedule schedule = request.getSchedule();
+
+        // Schedule at specific time (with repeating support)
+        Date at = schedule.getAt();
+        if (at != null) {
+            if (at.getTime() < new Date().getTime()) {
+                Logger.error(Logger.tags("LN"), "Scheduled time must be *after* current time", null);
+                return;
+            }
+            PendingIntent pendingIntent = createReminderTriggerPendingIntent(request);
+            if (schedule.isRepeating()) {
+                long interval = at.getTime() - new Date().getTime();
+                alarmManager.setRepeating(AlarmManager.RTC_WAKEUP, at.getTime(), interval, pendingIntent);
+            } else {
+                setExactIfPossible(alarmManager, schedule, at.getTime(), pendingIntent);
+            }
+            return;
+        }
+
         Intent notificationIntent = new Intent(context, TimedNotificationPublisher.class);
+        notificationIntent.setPackage(context.getPackageName());
         notificationIntent.putExtra(NOTIFICATION_INTENT_KEY, request.getId());
         notificationIntent.putExtra(TimedNotificationPublisher.NOTIFICATION_KEY, notification);
         notificationIntent.putExtra(TimedNotificationPublisher.TITLE_KEY, request.getTitle());
@@ -338,22 +379,6 @@ public class LocalNotificationManager {
             flags = flags | PendingIntent.FLAG_IMMUTABLE;
         }
         PendingIntent pendingIntent = PendingIntent.getBroadcast(context, request.getId(), notificationIntent, flags);
-
-        // Schedule at specific time (with repeating support)
-        Date at = schedule.getAt();
-        if (at != null) {
-            if (at.getTime() < new Date().getTime()) {
-                Logger.error(Logger.tags("LN"), "Scheduled time must be *after* current time", null);
-                return;
-            }
-            if (schedule.isRepeating()) {
-                long interval = at.getTime() - new Date().getTime();
-                alarmManager.setRepeating(AlarmManager.RTC, at.getTime(), interval, pendingIntent);
-            } else {
-                setExactIfPossible(alarmManager, schedule, at.getTime(), pendingIntent);
-            }
-            return;
-        }
 
         // Schedule at specific intervals
         String every = schedule.getEvery();
@@ -442,14 +467,29 @@ public class LocalNotificationManager {
     }
 
     private void cancelTimerForNotification(Integer notificationId) {
-        Intent intent = new Intent(context, TimedNotificationPublisher.class);
+        AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         int flags = PendingIntent.FLAG_NO_CREATE;
         if (android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             flags = flags | PendingIntent.FLAG_IMMUTABLE;
         }
+
+        // 1. 取消新架构的 ReminderTriggerService 闹钟
+        Intent serviceIntent = new Intent();
+        serviceIntent.setClassName(context.getPackageName(), "com.finance.manager.ReminderTriggerService");
+        serviceIntent.setAction("com.finance.manager.ACTION_REMINDER_TRIGGER");
+        serviceIntent.setPackage(context.getPackageName());
+        PendingIntent servicePi = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+            ? PendingIntent.getForegroundService(context, notificationId, serviceIntent, flags)
+            : PendingIntent.getService(context, notificationId, serviceIntent, flags);
+        if (servicePi != null) {
+            alarmManager.cancel(servicePi);
+            servicePi.cancel();
+        }
+
+        // 2. 兼容取消旧架构的 TimedNotificationPublisher 广播闹钟
+        Intent intent = new Intent(context, TimedNotificationPublisher.class);
         PendingIntent pi = PendingIntent.getBroadcast(context, notificationId, intent, flags);
         if (pi != null) {
-            AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
             alarmManager.cancel(pi);
             pi.cancel();
         }

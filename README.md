@@ -6,7 +6,7 @@
 
 **一款清爽、安静、纯本地离线的银行理财与定期存款管理 Android 应用**
 
-[![Release](https://img.shields.io/badge/Release-v1.9-C9A45C?style=flat-square)](https://github.com/wotaoyansudu/finance-manager/releases)
+[![Release](https://img.shields.io/badge/Release-v2.0-C9A45C?style=flat-square)](https://github.com/wotaoyansudu/finance-manager/releases)
 ![Platform](https://img.shields.io/badge/Android-7.0%2B-1B4332?style=flat-square&logo=android&logoColor=white)
 ![Offline](https://img.shields.io/badge/%E6%95%B0%E6%8D%AE%E5%AD%98%E5%82%A8-%E7%BA%AF%E6%9C%AC%E5%9C%B0%E7%A6%BB%E7%BA%BF-2D6A4F?style=flat-square)
 ![Privacy](https://img.shields.io/badge/%E9%9A%90%E7%A7%81-%E6%97%A0%E5%B9%BF%E5%91%8A%20%C2%B7%20%E9%9B%B6%E4%B8%8A%E4%BC%A0-52796F?style=flat-square)
@@ -69,7 +69,7 @@
 
 ## 📥 下载与安装
 
-1. 前往本仓库的 [**Releases 页面**](https://github.com/wotaoyansudu/finance-manager/releases) 下载最新版的 `.apk` 安装包（如 `FinanceManager-v1.9-release.apk`）。
+1. 前往本仓库的 [**Releases 页面**](https://github.com/wotaoyansudu/finance-manager/releases) 下载最新版的 `.apk` 安装包（如 `FinanceManager-v2.0-release.apk`）。
 2. 将安装包传至 Android 手机（系统要求 **Android 7.0 及以上**），点击安装；如系统提示，请允许「安装未知来源应用」。
 3. 首次打开应用时，建议点击「允许」授予**通知权限**，随后可在 **设置 → 到期提醒设置** 中定制你习惯的提醒时间并发送 5 秒测试通知验证。
 
@@ -133,6 +133,8 @@
 
 ## 📋 更新记录
 
+- **v2.0**
+  - 重构后台到期提醒唤醒架构：采用 Android 14/15 推荐的 `AlarmManager.setAlarmClock` + `PendingIntent.getForegroundService` + 短时 `ReminderTriggerService`（`shortService` + 5 秒 `WakeLock`），闹钟 Intent 仅传递纯文本字段，无需开启「自启动」或「忽略电池优化」，即可绕过系统后台缓存冻结准时发送通知并在 50ms 内自动结束服务。
 - **v1.9**
   - 新增「设置 → 检查更新」功能：支持从 GitHub Releases 检测最新版本、查看更新日志、应用内带进度条下载 APK 并一键拉起系统安装器覆盖升级。
   - 修复 Android 15 及全面屏真机状态栏/挖孔屏与顶部标题重叠、底部手势条遮挡问题，原生适配系统安全区与软键盘。
