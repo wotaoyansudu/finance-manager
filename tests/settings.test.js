@@ -14,7 +14,6 @@ import {
   saveReminderRules,
   computeReminderTriggerDate,
   formatRuleLabel,
-  buildProductNotificationId,
 } from '../src/utils/notifications'
 
 describe('settings font size', () => {
@@ -74,16 +73,12 @@ describe('settings font size', () => {
     expect(formatRuleLabel(saved[2])).toBe('到期当天 11:00')
   })
 
-  it('computes exact local trigger dates across month boundaries and unique IDs', () => {
+  it('computes exact local trigger dates across month boundaries', () => {
     const dt = computeReminderTriggerDate('2026-03-02', 5, '10:15')
     expect(dt.getFullYear()).toBe(2026)
     expect(dt.getMonth()).toBe(1) // February (0-indexed)
     expect(dt.getDate()).toBe(25)
     expect(dt.getHours()).toBe(10)
     expect(dt.getMinutes()).toBe(15)
-
-    expect(buildProductNotificationId(1, 0)).toBe(100)
-    expect(buildProductNotificationId(1, 1)).toBe(101)
-    expect(buildProductNotificationId(2, 0)).toBe(200)
   })
 })

@@ -18,7 +18,7 @@
             <div class="row-info">
               <div class="row-label">开启到期提醒</div>
               <div class="row-hint">
-                {{ reminderRules.length > 0 ? `已设置 ${reminderRules.length} 个提醒时间，自动为持有中产品排程` : '请添加至少一个提醒时间' }}
+                {{ reminderRules.length > 0 ? `通过手机系统日历发送通知，已设 ${reminderRules.length} 个时间` : '请添加至少一个提醒时间' }}
               </div>
             </div>
             <van-switch
@@ -31,21 +31,8 @@
           </div>
 
           <div class="status-row">
-            <span class="status-label">系统通知权限</span>
+            <span class="status-label">系统日历权限</span>
             <span class="status-pill" :class="permBadgeClass">{{ permStatusText }}</span>
-          </div>
-
-          <div class="status-row" v-if="isNativePlatform()">
-            <span class="status-label">精确闹钟权限（后台准时提醒）</span>
-            <button
-              v-if="!canExactAlarm"
-              type="button"
-              class="status-pill is-denied is-clickable"
-              @click="handleOpenExactAlarm"
-            >
-              未开启 · 去开启 ›
-            </button>
-            <span v-else class="status-pill is-granted">已开启</span>
           </div>
         </div>
       </section>
@@ -72,17 +59,7 @@
         <div class="group-title">权限与测试</div>
         <div class="card action-card">
           <van-button round block plain type="primary" @click="handleRequestPermission">
-            重新请求系统通知权限
-          </van-button>
-          <van-button
-            round
-            block
-            plain
-            type="primary"
-            :disabled="!notifEnabled || permStatus !== 'granted'"
-            @click="handleSendImmediateTest"
-          >
-            立即发送测试通知
+            重新请求系统日历权限
           </van-button>
           <van-button
             round
@@ -91,10 +68,10 @@
             :disabled="!notifEnabled || permStatus !== 'granted'"
             @click="handleSendTestNotif"
           >
-            发送 5 秒后台测试通知
+            发送 1 分钟后测试通知
           </van-button>
           <p class="action-tip">
-            先点「立即发送」确认通知栏/横幅可见；再点「5 秒后台测试」并可将应用划掉，5 秒后闹钟通知仍会准时弹出。
+            提醒直接托管给手机自带的「系统日历」发出通知（无闹钟图标），点击测试后可直接退出软件或清理后台，到点手机仍会准时弹出通知。
           </p>
         </div>
       </section>
@@ -173,12 +150,8 @@ import {
   checkNotificationPermission,
   requestNotificationPermission,
   openSystemNotificationSettings,
-  openExactAlarmSettings,
-  openChannelSettings,
-  getNotificationDiagnostics,
   rescheduleAllReminders,
   cancelAllReminders,
-  sendImmediateTestNotification,
   sendTestNotification,
   getReminderRules,
   saveReminderRules,
@@ -200,7 +173,6 @@ const PRESET_DAYS = [
 
 const notifEnabled = ref(isNotificationEnabled())
 const permStatus = ref(isNativePlatform() ? 'prompt' : 'web')
-const canExactAlarm = ref(true)
 const reminderRules = ref(getReminderRules())
 
 const showRuleModal = ref(false)
@@ -233,52 +205,13 @@ function goBack() {
 
 async function refreshNotifPermission() {
   permStatus.value = await checkNotificationPermission()
-  if (isNativePlatform()) {
-    const diag = await getNotificationDiagnostics()
-    canExactAlarm.value = diag.canScheduleExactAlarms !== false
-  }
-}
-
-async function handleOpenExactAlarm() {
-  const ok = await openExactAlarmSettings()
-  if (!ok) {
-    showToast('请在手机设置 → 应用管理 → 理财管家 → 闹钟和提醒中开启')
-  }
-}
-
-async function promptOpenExactAlarmSettings() {
-  try {
-    await showConfirmDialog({
-      title: '需要开启「闹钟和提醒」权限',
-      message: '当前系统限制了精确闹钟权限，5 秒及到期定时提醒会被系统延迟或拦截。请前往开启「闹钟和提醒」后重试。',
-      confirmButtonText: '前往开启',
-      cancelButtonText: '稍后再说',
-    })
-  } catch {
-    return
-  }
-  await handleOpenExactAlarm()
-}
-
-async function promptOpenChannelSettings() {
-  try {
-    await showConfirmDialog({
-      title: '「到期提醒」通知频道已被关闭',
-      message: '系统的应用通知总开关已开，但「到期提醒」子频道被关闭或静音了，请前往系统通知频道开启。',
-      confirmButtonText: '前往频道设置',
-      cancelButtonText: '稍后再说',
-    })
-  } catch {
-    return
-  }
-  await openChannelSettings()
 }
 
 async function promptOpenSystemSettings() {
   try {
     await showConfirmDialog({
-      title: '需要系统通知权限',
-      message: 'Android 系统已拦截重复弹窗，请前往系统「通知设置」手动开启「理财管家」的通知权限。',
+      title: '需要系统日历权限',
+      message: '请前往系统「应用权限」开启「日历」权限，开启后理财到期时间将自动同步到手机系统日历并准时通知。',
       confirmButtonText: '前往系统设置',
       cancelButtonText: '稍后再说',
     })
@@ -287,7 +220,7 @@ async function promptOpenSystemSettings() {
   }
   const ok = await openSystemNotificationSettings()
   if (!ok) {
-    showToast('请手动在手机设置 → 应用管理 → 理财管家 → 通知中开启')
+    showToast('请手动在手机设置 → 应用管理 → 理财管家 → 权限中开启日历')
   }
 }
 
@@ -328,7 +261,7 @@ async function handleToggleNotif(nextVal) {
 
 async function handleRequestPermission() {
   if (!isNativePlatform()) {
-    showToast('请在 Android 手机端请求系统通知权限')
+    showToast('请在 Android 手机端请求系统日历权限')
     return
   }
   const granted = await requestNotificationPermission()
@@ -338,46 +271,25 @@ async function handleRequestPermission() {
     setNotificationEnabled(true)
     await productStore.ensureInitialized()
     await rescheduleAllReminders(productStore.products)
-    showToast('通知权限已开启')
+    showToast('日历提醒权限已开启并同步日程')
   } else {
     await promptOpenSystemSettings()
   }
 }
 
-async function handleSendImmediateTest() {
-  const res = await sendImmediateTestNotification()
-  if (res.ok) {
-    showToast('已立即发送测试通知，请查看顶部通知栏')
-  } else if (res.reason === 'no_permission') {
-    await handleRequestPermission()
-  } else if (res.reason === 'channel_blocked') {
-    await promptOpenChannelSettings()
-  } else if (res.reason === 'disabled') {
-    showToast('请先开启到期提醒开关')
-  } else if (res.reason === 'web') {
-    showToast('请在手机端测试本地通知')
-  } else {
-    showToast(`发送失败：${res.reason}`)
-  }
-}
-
 async function handleSendTestNotif() {
-  const res = await sendTestNotification(5)
+  const res = await sendTestNotification(1)
   if (res.ok) {
-    showToast('已安排 5 秒后台闹钟通知，请留意顶部通知栏')
+    const timeTip = res.triggerTimeText ? `将于 ${res.triggerTimeText} 准时弹通知` : '约 1 分钟后弹通知'
+    showToast(`已写入系统日历，${timeTip}，现在可退出软件测试`)
   } else if (res.reason === 'no_permission') {
     await handleRequestPermission()
-  } else if (res.reason === 'no_exact_alarm') {
-    canExactAlarm.value = false
-    await promptOpenExactAlarmSettings()
-  } else if (res.reason === 'channel_blocked') {
-    await promptOpenChannelSettings()
   } else if (res.reason === 'disabled') {
     showToast('请先开启到期提醒开关')
   } else if (res.reason === 'web') {
-    showToast('请在手机端测试本地通知')
+    showToast('请在手机端测试日历通知')
   } else {
-    showToast(`发送测试通知失败：${res.reason}`)
+    showToast(`写入测试通知失败：${res.reason}`)
   }
 }
 
@@ -428,7 +340,7 @@ async function handleAddRule() {
   showRuleModal.value = false
   await productStore.ensureInitialized()
   await rescheduleAllReminders(productStore.products)
-  showToast('已添加提醒时间并同步闹钟')
+  showToast('已添加提醒时间并同步到系统日历')
 }
 
 async function handleDeleteRule(ruleId) {

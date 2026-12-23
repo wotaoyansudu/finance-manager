@@ -1,8 +1,5 @@
 package com.finance.manager;
 
-import android.app.AlarmManager;
-import android.app.NotificationChannel;
-import android.app.NotificationManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
@@ -12,7 +9,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.view.View;
-import androidx.core.app.NotificationManagerCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -30,6 +26,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(AppSettingsPlugin.class);
+        registerPlugin(CalendarReminderPlugin.class);
         super.onCreate(savedInstanceState);
         applySystemBarInsets();
     }
@@ -64,101 +61,6 @@ public class MainActivity extends BridgeActivity {
     @CapacitorPlugin(name = "AppSettings")
     public static class AppSettingsPlugin extends Plugin {
         @PluginMethod
-        public void openNotificationSettings(PluginCall call) {
-            try {
-                Intent intent = new Intent();
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    intent.setAction(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
-                    intent.putExtra(Settings.EXTRA_APP_PACKAGE, getContext().getPackageName());
-                } else {
-                    intent.setAction(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
-                    intent.setData(Uri.fromParts("package", getContext().getPackageName(), null));
-                }
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                getContext().startActivity(intent);
-                call.resolve();
-            } catch (Exception e) {
-                call.reject("无法打开系统通知设置", e);
-            }
-        }
-
-        @PluginMethod
-        public void openExactAlarmSettings(PluginCall call) {
-            try {
-                Intent intent = new Intent();
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    intent.setAction(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM);
-                    intent.setData(Uri.fromParts("package", getContext().getPackageName(), null));
-                } else {
-                    intent.setAction(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
-                    intent.setData(Uri.fromParts("package", getContext().getPackageName(), null));
-                }
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                getContext().startActivity(intent);
-                call.resolve();
-            } catch (Exception e) {
-                try {
-                    Intent fallback = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
-                    fallback.setData(Uri.fromParts("package", getContext().getPackageName(), null));
-                    fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    getContext().startActivity(fallback);
-                    call.resolve();
-                } catch (Exception ex) {
-                    call.reject("无法打开精确闹钟设置", ex);
-                }
-            }
-        }
-
-        @PluginMethod
-        public void openChannelSettings(PluginCall call) {
-            String channelId = call.getString("channelId", "maturity");
-            try {
-                Intent intent = new Intent();
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    intent.setAction(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS);
-                    intent.putExtra(Settings.EXTRA_APP_PACKAGE, getContext().getPackageName());
-                    intent.putExtra(Settings.EXTRA_CHANNEL_ID, channelId);
-                } else {
-                    intent.setAction(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
-                    intent.setData(Uri.fromParts("package", getContext().getPackageName(), null));
-                }
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                getContext().startActivity(intent);
-                call.resolve();
-            } catch (Exception e) {
-                openNotificationSettings(call);
-            }
-        }
-
-        @PluginMethod
-        public void getNotificationDiagnostics(PluginCall call) {
-            Context ctx = getContext();
-            JSObject ret = new JSObject();
-            ret.put("sdkInt", Build.VERSION.SDK_INT);
-            ret.put("notificationsEnabled", NotificationManagerCompat.from(ctx).areNotificationsEnabled());
-
-            boolean canExact = true;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
-                canExact = am != null && am.canScheduleExactAlarms();
-            }
-            ret.put("canScheduleExactAlarms", canExact);
-
-            int channelImportance = -1;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
-                if (nm != null) {
-                    NotificationChannel ch = nm.getNotificationChannel("maturity");
-                    if (ch != null) {
-                        channelImportance = ch.getImportance();
-                    }
-                }
-            }
-            ret.put("channelImportance", channelImportance);
-            call.resolve(ret);
-        }
-
-        @PluginMethod
         public void getAppVersion(PluginCall call) {
             try {
                 Context ctx = getContext();
@@ -189,6 +91,19 @@ public class MainActivity extends BridgeActivity {
                 call.resolve();
             } catch (Exception e) {
                 call.reject("无法打开外部链接", e);
+            }
+        }
+
+        @PluginMethod
+        public void openAppSettings(PluginCall call) {
+            try {
+                Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                intent.setData(Uri.fromParts("package", getContext().getPackageName(), null));
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                getContext().startActivity(intent);
+                call.resolve();
+            } catch (Exception e) {
+                call.reject("无法打开应用设置", e);
             }
         }
     }

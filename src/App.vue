@@ -89,8 +89,8 @@ onMounted(async () => {
   try {
     await showConfirmDialog({
       title: '开启到期提醒',
-      message: '允许发送通知后，理财产品到期前及到期当天将按您设定的时间自动提醒，避免错过续存。',
-      confirmButtonText: '开启通知',
+      message: '授予「日历」权限后，理财到期前及到期当天会自动写入手机系统日历并准时发送通知，即使退出软件或清理后台也不漏提醒。',
+      confirmButtonText: '开启提醒',
       cancelButtonText: '暂不开启',
     })
   } catch {
@@ -103,10 +103,10 @@ onMounted(async () => {
     setNotificationEnabled(true)
     await productStore.ensureInitialized()
     await rescheduleAllReminders(productStore.products)
-    showToast('已开启到期提醒')
+    showToast('已开启系统日历到期提醒')
   } else {
     setNotificationEnabled(false)
-    showToast('未获得通知权限，可随时在「设置」中重新开启')
+    showToast('未获得日历权限，可随时在「设置」中重新开启')
   }
 })
 </script>
