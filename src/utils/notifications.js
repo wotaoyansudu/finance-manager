@@ -142,6 +142,8 @@ export async function ensureNotificationChannel() {
       description: '理财产品到期通知',
       importance: 4,
       visibility: 1,
+      vibration: true,
+      lights: true,
     })
     channelCreated = true
   } catch {}
@@ -188,6 +190,57 @@ export async function openSystemNotificationSettings() {
     return true
   } catch {
     return false
+  }
+}
+
+/**
+ * 打开 Android 系统精确闹钟（闹钟和提醒）设置页
+ */
+export async function openExactAlarmSettings() {
+  if (!isNativePlatform()) return false
+  try {
+    await AppSettings.openExactAlarmSettings()
+    return true
+  } catch {
+    return false
+  }
+}
+
+/**
+ * 打开「到期提醒」通知频道设置页（用于检查横幅/声音/静音）
+ */
+export async function openChannelSettings() {
+  if (!isNativePlatform()) return false
+  try {
+    await AppSettings.openChannelSettings({ channelId: CHANNEL_ID })
+    return true
+  } catch {
+    return openSystemNotificationSettings()
+  }
+}
+
+/**
+ * 获取 Android 原生通知与精确闹钟诊断信息
+ */
+export async function getNotificationDiagnostics() {
+  if (!isNativePlatform()) {
+    return {
+      sdkInt: 0,
+      notificationsEnabled: false,
+      canScheduleExactAlarms: true,
+      channelImportance: 4,
+    }
+  }
+  await ensureNotificationChannel()
+  try {
+    return await AppSettings.getNotificationDiagnostics()
+  } catch {
+    return {
+      sdkInt: 0,
+      notificationsEnabled: true,
+      canScheduleExactAlarms: true,
+      channelImportance: -1,
+    }
   }
 }
 
@@ -305,7 +358,45 @@ export async function rescheduleAllReminders(products) {
 }
 
 /**
- * 发送一条延迟测试通知，完整验证 AlarmManager + 通知频道链路
+ * 立即发送一条测试通知（不经过闹钟），快速验证系统通知通道与横幅是否正常
+ */
+export async function sendImmediateTestNotification() {
+  if (!isNativePlatform()) {
+    return { ok: false, reason: 'web' }
+  }
+  if (!isNotificationEnabled()) {
+    return { ok: false, reason: 'disabled' }
+  }
+  const perm = await checkNotificationPermission()
+  if (perm !== 'granted') {
+    return { ok: false, reason: 'no_permission' }
+  }
+  await ensureNotificationChannel()
+  const diag = await getNotificationDiagnostics()
+  if (diag.channelImportance === 0) {
+    return { ok: false, reason: 'channel_blocked' }
+  }
+
+  try {
+    await LocalNotifications.schedule({
+      notifications: [{
+        id: TEST_NOTIF_ID - 1,
+        channelId: CHANNEL_ID,
+        title: '理财管家 · 通知通道正常',
+        body: '您已成功收到立即测试通知，系统通知与横幅权限工作正常。',
+        smallIcon: 'ic_stat_notify',
+        ongoing: false,
+        autoCancel: true,
+      }],
+    })
+    return { ok: true }
+  } catch (err) {
+    return { ok: false, reason: err?.message || 'schedule_failed' }
+  }
+}
+
+/**
+ * 发送一条延迟测试通知，完整验证 AlarmManager 精确闹钟 + 通知频道链路
  */
 export async function sendTestNotification(delaySeconds = 5) {
   if (!isNativePlatform()) {
@@ -320,6 +411,14 @@ export async function sendTestNotification(delaySeconds = 5) {
   }
   await ensureNotificationChannel()
 
+  const diag = await getNotificationDiagnostics()
+  if (diag.channelImportance === 0) {
+    return { ok: false, reason: 'channel_blocked' }
+  }
+  if (diag.canScheduleExactAlarms === false) {
+    return { ok: false, reason: 'no_exact_alarm' }
+  }
+
   const trigger = new Date(Date.now() + Math.max(1, delaySeconds) * 1000)
   try {
     await LocalNotifications.cancel({ notifications: [{ id: TEST_NOTIF_ID }] })
@@ -330,8 +429,8 @@ export async function sendTestNotification(delaySeconds = 5) {
       notifications: [{
         id: TEST_NOTIF_ID,
         channelId: CHANNEL_ID,
-        title: '理财管家 · 通知测试成功',
-        body: '到期提醒通道工作正常，将按您设置的提醒时间准时通知。',
+        title: '理财管家 · 5 秒闹钟测试成功',
+        body: '后台精确闹钟工作正常，将按您设置的提醒时间准时通知。',
         schedule: { at: trigger, allowWhileIdle: true },
         smallIcon: 'ic_stat_notify',
         ongoing: false,

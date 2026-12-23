@@ -77,28 +77,94 @@
 
       <section class="group">
         <div class="group-title">关于</div>
-        <div class="menu-card about-card">
-          <div class="about-row">
-            <span>应用版本</span>
-            <span class="num about-val">v1.8</span>
-          </div>
-          <div class="about-row">
+        <div class="menu-card">
+          <button class="menu-row" type="button" :disabled="checkingUpdate" @click="handleCheckUpdate">
+            <span class="menu-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                <path d="M3 3v5h5" />
+                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                <path d="M16 16h5v5" />
+              </svg>
+            </span>
+            <span class="menu-body">
+              <span class="menu-name">检查更新</span>
+              <span class="menu-desc">从 GitHub 获取最新正式版本</span>
+            </span>
+            <span class="menu-status num" :class="{ 'is-new': updateInfo?.hasUpdate }">
+              {{ checkingUpdate ? '检查中...' : updateInfo?.hasUpdate ? `发现 v${updateInfo.latest.version}` : `v${currentVersion}` }}
+            </span>
+            <span class="menu-arrow">›</span>
+          </button>
+
+          <div class="about-row-pad">
             <span>数据存储</span>
-            <span class="about-val">纯本地离线存储</span>
+            <span class="about-val">纯本地离线存储（仅检查更新时联网）</span>
           </div>
         </div>
       </section>
     </div>
+
+    <van-popup v-model:show="showUpdateModal" teleport="body" position="bottom" round safe-area-inset-bottom :style="{ maxHeight: '82%' }">
+      <div class="update-popup" v-if="updateInfo?.latest">
+        <div class="update-head">
+          <div>
+            <h3>发现新版本 v{{ updateInfo.latest.version }}</h3>
+            <p class="update-meta num">
+              当前 v{{ updateInfo.currentVersion }}
+              <span v-if="updateInfo.latest.apkSize"> · 安装包 {{ formatFileSize(updateInfo.latest.apkSize) }}</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="update-notes" v-if="updateInfo.latest.notes">
+          {{ updateInfo.latest.notes }}
+        </div>
+
+        <div class="download-progress" v-if="downloading">
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" :style="{ width: `${downloadPercent}%` }"></div>
+          </div>
+          <span class="progress-text num">正在下载安装包 {{ downloadPercent }}%</span>
+        </div>
+
+        <div class="update-actions">
+          <van-button
+            v-if="updateInfo.latest.apkUrl"
+            round
+            block
+            type="primary"
+            :loading="downloading"
+            loading-text="正在下载..."
+            @click="handleDownloadUpdate"
+          >
+            立即下载并安装
+          </van-button>
+          <van-button round block plain type="primary" :disabled="downloading" @click="handleOpenReleasePage">
+            在浏览器中打开下载页
+          </van-button>
+        </div>
+      </div>
+    </van-popup>
   </div>
 </template>
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { showToast } from 'vant'
 import { useAccountStore } from '../stores/account'
 import { useProductStore } from '../stores/product'
 import { getFontOption, loadFontSizeKey } from '../utils/settings'
 import { isNotificationEnabled, getReminderRules } from '../utils/notifications'
+import {
+  FALLBACK_APP_VERSION,
+  getCurrentAppVersion,
+  checkLatestRelease,
+  downloadAndInstallUpdate,
+  openReleasePage,
+  formatFileSize,
+} from '../utils/updater'
 
 const router = useRouter()
 const accountStore = useAccountStore()
@@ -107,16 +173,74 @@ const productStore = useProductStore()
 const fontOption = ref(getFontOption(loadFontSizeKey()))
 const notifEnabled = ref(isNotificationEnabled())
 const ruleCount = ref(getReminderRules().length)
+const currentVersion = ref(FALLBACK_APP_VERSION)
+const checkingUpdate = ref(false)
+const updateInfo = ref(null)
+const showUpdateModal = ref(false)
+const downloading = ref(false)
+const downloadPercent = ref(0)
 
 const notifSummary = computed(() => {
   if (!notifEnabled.value) return '已关闭'
   return `${ruleCount.value} 个时间`
 })
 
+async function handleCheckUpdate() {
+  if (checkingUpdate.value) return
+  checkingUpdate.value = true
+  try {
+    const res = await checkLatestRelease()
+    currentVersion.value = res.currentVersion
+    updateInfo.value = res
+    if (res.hasUpdate) {
+      showUpdateModal.value = true
+    } else {
+      showToast(`当前已是最新版本 (v${res.currentVersion})`)
+    }
+  } catch (err) {
+    showToast(err?.message || '检查更新失败，请稍后重试')
+  } finally {
+    checkingUpdate.value = false
+  }
+}
+
+async function handleDownloadUpdate() {
+  const latest = updateInfo.value?.latest
+  if (!latest?.apkUrl || downloading.value) return
+  downloading.value = true
+  downloadPercent.value = 0
+  try {
+    const res = await downloadAndInstallUpdate(latest.apkUrl, latest.apkName, (ev) => {
+      if (typeof ev?.progress === 'number') {
+        downloadPercent.value = ev.progress
+      }
+    })
+    if (res?.status === 'need_install_permission') {
+      showToast('请先允许「安装未知应用」权限，返回后再点下载')
+    } else if (res?.status === 'installing') {
+      showToast('下载完成，正在调起系统安装')
+      showUpdateModal.value = false
+    }
+  } catch (err) {
+    showToast(err?.message || '下载失败，可尝试使用浏览器下载')
+  } finally {
+    downloading.value = false
+  }
+}
+
+async function handleOpenReleasePage() {
+  try {
+    await openReleasePage(updateInfo.value?.latest?.releaseUrl)
+  } catch {
+    showToast('无法打开浏览器')
+  }
+}
+
 onMounted(async () => {
   fontOption.value = getFontOption(loadFontSizeKey())
   notifEnabled.value = isNotificationEnabled()
   ruleCount.value = getReminderRules().length
+  currentVersion.value = await getCurrentAppVersion()
   await accountStore.ensureLoaded()
   await productStore.ensureInitialized()
 })
@@ -212,28 +336,82 @@ onMounted(async () => {
   color: var(--text-muted);
   flex-shrink: 0;
 }
+.menu-status.is-new {
+  color: var(--danger);
+  font-weight: 700;
+}
 .menu-arrow {
   font-size: calc(20px * var(--font-scale, 1));
   color: var(--text-muted);
   line-height: 1;
   flex-shrink: 0;
 }
-.about-card {
-  padding: 4px 14px;
-}
-.about-row {
+.about-row-pad {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 0;
+  gap: 12px;
+  padding: 13px 14px;
+  border-top: 1px solid var(--border);
   font-size: calc(14px * var(--font-scale, 1));
   color: var(--text);
 }
-.about-row + .about-row {
-  border-top: 1px solid var(--border);
-}
 .about-val {
   color: var(--text-muted);
+  font-size: calc(12px * var(--font-scale, 1));
+  text-align: right;
+}
+.update-popup {
+  padding: 20px 18px 28px;
+}
+.update-head h3 {
+  font-family: var(--font-display);
+  font-size: calc(18px * var(--font-scale, 1));
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.update-meta {
+  font-size: calc(12px * var(--font-scale, 1));
+  color: var(--text-muted);
+  margin-bottom: 14px;
+}
+.update-notes {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
   font-size: calc(13px * var(--font-scale, 1));
+  color: var(--text);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  max-height: 220px;
+  overflow-y: auto;
+  margin-bottom: 16px;
+}
+.download-progress {
+  margin-bottom: 14px;
+}
+.progress-bar-bg {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--gold));
+  border-radius: 999px;
+  transition: width 0.15s ease;
+}
+.progress-text {
+  font-size: calc(12px * var(--font-scale, 1));
+  color: var(--accent);
+  font-weight: 600;
+}
+.update-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 </style>

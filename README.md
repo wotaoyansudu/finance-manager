@@ -6,7 +6,7 @@
 
 **一款清爽、安静、纯本地离线的银行理财与定期存款管理 Android 应用**
 
-[![Release](https://img.shields.io/badge/Release-v1.8-C9A45C?style=flat-square)](https://github.com/wotaoyansudu/finance-manager/releases)
+[![Release](https://img.shields.io/badge/Release-v1.9-C9A45C?style=flat-square)](https://github.com/wotaoyansudu/finance-manager/releases)
 ![Platform](https://img.shields.io/badge/Android-7.0%2B-1B4332?style=flat-square&logo=android&logoColor=white)
 ![Offline](https://img.shields.io/badge/%E6%95%B0%E6%8D%AE%E5%AD%98%E5%82%A8-%E7%BA%AF%E6%9C%AC%E5%9C%B0%E7%A6%BB%E7%BA%BF-2D6A4F?style=flat-square)
 ![Privacy](https://img.shields.io/badge/%E9%9A%90%E7%A7%81-%E6%97%A0%E5%B9%BF%E5%91%8A%20%C2%B7%20%E9%9B%B6%E4%B8%8A%E4%BC%A0-52796F?style=flat-square)
@@ -63,12 +63,13 @@
   - 支持添加最多 **10 条自定义提醒时间**（内置「到期当天 / 前 1、3、5、7、15 天 / 前 1 个月」快捷选项与 0–365 天自定义，默认 09:00 可按需修改）；
   - 内置「发送 5 秒测试通知」按钮，方便随时验证后台提醒是否正常。
 - **字体大小**：支持 **小 (90%) / 标准 (100%) / 大 (112%) / 超大 (124%)** 四档调节，内置实时预览，全局生效并永久记住。
+- **检查更新**：仅在手动点击时连接 GitHub Releases 检测最新版本，支持应用内查看更新日志、实时进度下载 APK 并调起系统安装器无损覆盖升级（平时仍保持零联网）。
 
 ---
 
 ## 📥 下载与安装
 
-1. 前往本仓库的 [**Releases 页面**](https://github.com/wotaoyansudu/finance-manager/releases) 下载最新版的 `.apk` 安装包（如 `FinanceManager-v1.8-release.apk`）。
+1. 前往本仓库的 [**Releases 页面**](https://github.com/wotaoyansudu/finance-manager/releases) 下载最新版的 `.apk` 安装包（如 `FinanceManager-v1.9-release.apk`）。
 2. 将安装包传至 Android 手机（系统要求 **Android 7.0 及以上**），点击安装；如系统提示，请允许「安装未知来源应用」。
 3. 首次打开应用时，建议点击「允许」授予**通知权限**，随后可在 **设置 → 到期提醒设置** 中定制你习惯的提醒时间并发送 5 秒测试通知验证。
 
@@ -132,6 +133,10 @@
 
 ## 📋 更新记录
 
+- **v1.9**
+  - 新增「设置 → 检查更新」功能：支持从 GitHub Releases 检测最新版本、查看更新日志、应用内带进度条下载 APK 并一键拉起系统安装器覆盖升级。
+  - 修复 Android 15 及全面屏真机状态栏/挖孔屏与顶部标题重叠、底部手势条遮挡问题，原生适配系统安全区与软键盘。
+  - 深度优化实机本地通知与后台精确闹钟链路：修复 `AlarmClockInfo` 与 `FLAG_IMMUTABLE` 在国产 ROM 上的兼容性、补齐通知高优先级与 Parcelable 兜底重建、新增「精确闹钟权限」状态检测与一键跳转、「立即测试通知」与「5 秒后台测试通知」。
 - **v1.8**
   - 全新「东方暖玉」杂志风界面与翡翠鎏金旋转铜钱应用图标，统一各页面顶栏标题位置。
   - 重构产品三核心卡片，精简账户录入流程，修复底部弹窗被导航栏遮挡与计算器表单对齐问题。

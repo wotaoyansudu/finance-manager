@@ -170,7 +170,8 @@ public class LocalNotificationManager {
             .setContentText(localNotification.getBody())
             .setAutoCancel(localNotification.isAutoCancel())
             .setOngoing(localNotification.isOngoing())
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setGroupSummary(localNotification.isGroupSummary());
 
         if (localNotification.getLargeBody() != null) {
@@ -211,8 +212,8 @@ public class LocalNotificationManager {
             }
         }
 
-        mBuilder.setVisibility(NotificationCompat.VISIBILITY_PRIVATE);
-        mBuilder.setOnlyAlertOnce(true);
+        mBuilder.setVisibility(NotificationCompat.VISIBILITY_PUBLIC);
+        mBuilder.setOnlyAlertOnce(false);
 
         mBuilder.setSmallIcon(localNotification.getSmallIcon(context, getDefaultSmallIcon(context)));
         mBuilder.setLargeIcon(localNotification.getLargeIcon(context));
@@ -326,9 +327,15 @@ public class LocalNotificationManager {
         Intent notificationIntent = new Intent(context, TimedNotificationPublisher.class);
         notificationIntent.putExtra(NOTIFICATION_INTENT_KEY, request.getId());
         notificationIntent.putExtra(TimedNotificationPublisher.NOTIFICATION_KEY, notification);
-        int flags = PendingIntent.FLAG_CANCEL_CURRENT;
-        if (android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            flags = flags | PendingIntent.FLAG_MUTABLE;
+        notificationIntent.putExtra(TimedNotificationPublisher.TITLE_KEY, request.getTitle());
+        notificationIntent.putExtra(TimedNotificationPublisher.BODY_KEY, request.getBody());
+        notificationIntent.putExtra(
+            TimedNotificationPublisher.CHANNEL_KEY,
+            request.getChannelId() != null ? request.getChannelId() : DEFAULT_NOTIFICATION_CHANNEL_ID
+        );
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            flags = flags | PendingIntent.FLAG_IMMUTABLE;
         }
         PendingIntent pendingIntent = PendingIntent.getBroadcast(context, request.getId(), notificationIntent, flags);
 
@@ -371,39 +378,53 @@ public class LocalNotificationManager {
         }
     }
 
+    private PendingIntent createAlarmShowIntent() {
+        Intent launchIntent = context.getPackageManager().getLaunchIntentForPackage(context.getPackageName());
+        if (launchIntent == null) {
+            return null;
+        }
+        launchIntent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            flags = flags | PendingIntent.FLAG_IMMUTABLE;
+        }
+        return PendingIntent.getActivity(context, 0, launchIntent, flags);
+    }
+
     private void setExactIfPossible(
         AlarmManager alarmManager,
         LocalNotificationSchedule schedule,
         long trigger,
         PendingIntent pendingIntent
     ) {
-        // 使用 setAlarmClock 代替普通 exact 闹钟
-        // 国产 ROM 对闹钟类通知优先级更高，不易被杀
-        if (schedule.allowWhileIdle()) {
+        boolean canExact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms();
+
+        // 优先使用 setAlarmClock（showIntent 必须为 Activity PendingIntent 或 null，不能传 Broadcast PendingIntent）
+        if (schedule.allowWhileIdle() && canExact) {
             try {
-                AlarmManager.AlarmClockInfo clockInfo = new AlarmManager.AlarmClockInfo(trigger, pendingIntent);
+                AlarmManager.AlarmClockInfo clockInfo = new AlarmManager.AlarmClockInfo(trigger, createAlarmShowIntent());
                 alarmManager.setAlarmClock(clockInfo, pendingIntent);
                 return;
             } catch (Exception e) {
-                // setAlarmClock 失败时回退到普通方式
+                Logger.warn("Capacitor/LocalNotification", "setAlarmClock failed, falling back: " + e.getMessage());
             }
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !alarmManager.canScheduleExactAlarms()) {
+        if (!canExact) {
             Logger.warn(
                 "Capacitor/LocalNotification",
-                "Exact alarms not allowed in user settings.  Notification scheduled with non-exact alarm."
+                "Exact alarms not allowed in user settings. Notification scheduled with non-exact alarm."
             );
             if (schedule.allowWhileIdle()) {
                 alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, trigger, pendingIntent);
             } else {
-                alarmManager.set(AlarmManager.RTC, trigger, pendingIntent);
+                alarmManager.set(AlarmManager.RTC_WAKEUP, trigger, pendingIntent);
             }
         } else {
             if (schedule.allowWhileIdle()) {
                 alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, trigger, pendingIntent);
             } else {
-                alarmManager.setExact(AlarmManager.RTC, trigger, pendingIntent);
+                alarmManager.setExact(AlarmManager.RTC_WAKEUP, trigger, pendingIntent);
             }
         }
     }
@@ -422,14 +443,15 @@ public class LocalNotificationManager {
 
     private void cancelTimerForNotification(Integer notificationId) {
         Intent intent = new Intent(context, TimedNotificationPublisher.class);
-        int flags = 0;
-        if (android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            flags = PendingIntent.FLAG_MUTABLE;
+        int flags = PendingIntent.FLAG_NO_CREATE;
+        if (android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            flags = flags | PendingIntent.FLAG_IMMUTABLE;
         }
         PendingIntent pi = PendingIntent.getBroadcast(context, notificationId, intent, flags);
         if (pi != null) {
             AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
             alarmManager.cancel(pi);
+            pi.cancel();
         }
     }
 

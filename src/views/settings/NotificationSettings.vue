@@ -34,6 +34,19 @@
             <span class="status-label">系统通知权限</span>
             <span class="status-pill" :class="permBadgeClass">{{ permStatusText }}</span>
           </div>
+
+          <div class="status-row" v-if="isNativePlatform()">
+            <span class="status-label">精确闹钟权限（后台准时提醒）</span>
+            <button
+              v-if="!canExactAlarm"
+              type="button"
+              class="status-pill is-denied is-clickable"
+              @click="handleOpenExactAlarm"
+            >
+              未开启 · 去开启 ›
+            </button>
+            <span v-else class="status-pill is-granted">已开启</span>
+          </div>
         </div>
       </section>
 
@@ -64,14 +77,24 @@
           <van-button
             round
             block
+            plain
+            type="primary"
+            :disabled="!notifEnabled || permStatus !== 'granted'"
+            @click="handleSendImmediateTest"
+          >
+            立即发送测试通知
+          </van-button>
+          <van-button
+            round
+            block
             type="primary"
             :disabled="!notifEnabled || permStatus !== 'granted'"
             @click="handleSendTestNotif"
           >
-            发送 5 秒测试通知
+            发送 5 秒后台测试通知
           </van-button>
           <p class="action-tip">
-            点击测试后可将应用退到后台或从最近任务划掉，5 秒后通知仍会准时弹出。
+            先点「立即发送」确认通知栏/横幅可见；再点「5 秒后台测试」并可将应用划掉，5 秒后闹钟通知仍会准时弹出。
           </p>
         </div>
       </section>
@@ -150,8 +173,12 @@ import {
   checkNotificationPermission,
   requestNotificationPermission,
   openSystemNotificationSettings,
+  openExactAlarmSettings,
+  openChannelSettings,
+  getNotificationDiagnostics,
   rescheduleAllReminders,
   cancelAllReminders,
+  sendImmediateTestNotification,
   sendTestNotification,
   getReminderRules,
   saveReminderRules,
@@ -173,6 +200,7 @@ const PRESET_DAYS = [
 
 const notifEnabled = ref(isNotificationEnabled())
 const permStatus = ref(isNativePlatform() ? 'prompt' : 'web')
+const canExactAlarm = ref(true)
 const reminderRules = ref(getReminderRules())
 
 const showRuleModal = ref(false)
@@ -205,6 +233,45 @@ function goBack() {
 
 async function refreshNotifPermission() {
   permStatus.value = await checkNotificationPermission()
+  if (isNativePlatform()) {
+    const diag = await getNotificationDiagnostics()
+    canExactAlarm.value = diag.canScheduleExactAlarms !== false
+  }
+}
+
+async function handleOpenExactAlarm() {
+  const ok = await openExactAlarmSettings()
+  if (!ok) {
+    showToast('请在手机设置 → 应用管理 → 理财管家 → 闹钟和提醒中开启')
+  }
+}
+
+async function promptOpenExactAlarmSettings() {
+  try {
+    await showConfirmDialog({
+      title: '需要开启「闹钟和提醒」权限',
+      message: '当前系统限制了精确闹钟权限，5 秒及到期定时提醒会被系统延迟或拦截。请前往开启「闹钟和提醒」后重试。',
+      confirmButtonText: '前往开启',
+      cancelButtonText: '稍后再说',
+    })
+  } catch {
+    return
+  }
+  await handleOpenExactAlarm()
+}
+
+async function promptOpenChannelSettings() {
+  try {
+    await showConfirmDialog({
+      title: '「到期提醒」通知频道已被关闭',
+      message: '系统的应用通知总开关已开，但「到期提醒」子频道被关闭或静音了，请前往系统通知频道开启。',
+      confirmButtonText: '前往频道设置',
+      cancelButtonText: '稍后再说',
+    })
+  } catch {
+    return
+  }
+  await openChannelSettings()
 }
 
 async function promptOpenSystemSettings() {
@@ -277,18 +344,40 @@ async function handleRequestPermission() {
   }
 }
 
-async function handleSendTestNotif() {
-  const res = await sendTestNotification(5)
+async function handleSendImmediateTest() {
+  const res = await sendImmediateTestNotification()
   if (res.ok) {
-    showToast('已安排测试通知，5 秒后弹出')
+    showToast('已立即发送测试通知，请查看顶部通知栏')
   } else if (res.reason === 'no_permission') {
     await handleRequestPermission()
+  } else if (res.reason === 'channel_blocked') {
+    await promptOpenChannelSettings()
   } else if (res.reason === 'disabled') {
     showToast('请先开启到期提醒开关')
   } else if (res.reason === 'web') {
     showToast('请在手机端测试本地通知')
   } else {
-    showToast('发送测试通知失败，请检查系统通知权限')
+    showToast(`发送失败：${res.reason}`)
+  }
+}
+
+async function handleSendTestNotif() {
+  const res = await sendTestNotification(5)
+  if (res.ok) {
+    showToast('已安排 5 秒后台闹钟通知，请留意顶部通知栏')
+  } else if (res.reason === 'no_permission') {
+    await handleRequestPermission()
+  } else if (res.reason === 'no_exact_alarm') {
+    canExactAlarm.value = false
+    await promptOpenExactAlarmSettings()
+  } else if (res.reason === 'channel_blocked') {
+    await promptOpenChannelSettings()
+  } else if (res.reason === 'disabled') {
+    showToast('请先开启到期提醒开关')
+  } else if (res.reason === 'web') {
+    showToast('请在手机端测试本地通知')
+  } else {
+    showToast(`发送测试通知失败：${res.reason}`)
   }
 }
 
@@ -429,6 +518,7 @@ onUnmounted(() => {
 }
 .status-pill.is-granted { background: var(--accent-soft); color: var(--accent); }
 .status-pill.is-denied { background: rgba(184, 66, 51, 0.12); color: var(--danger); }
+.status-pill.is-clickable { border: none; cursor: pointer; }
 .rules-list { display: flex; flex-wrap: wrap; gap: 8px; }
 .rule-item {
   display: inline-flex;
