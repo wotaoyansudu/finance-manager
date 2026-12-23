@@ -203,7 +203,7 @@ const progress = computed(() => {
 .p-progress-track {
   height: 5px;
   border-radius: 999px;
-  background: #EAE3D2;
+  background: var(--progress-track);
   overflow: hidden;
   margin-bottom: 7px;
 }

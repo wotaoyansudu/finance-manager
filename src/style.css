@@ -36,6 +36,12 @@
   --radius-md: 16px;
   --radius-sm: 11px;
 
+  --seg-bg: #EAE3D5;
+  --progress-track: #EAE3D2;
+  --icon-warm-bg: #EFE8DC;
+  --icon-warm-fg: #5E503F;
+  --dot-pattern: rgba(145, 123, 84, 0.07);
+
   /* Vant 主题令牌同步 */
   --van-primary-color: #1B4332;
   --van-success-color: #2D6A4F;
@@ -71,6 +77,77 @@
   --van-dialog-message-font-size: calc(14px * var(--font-scale, 1));
   --van-picker-option-font-size: calc(16px * var(--font-scale, 1));
   --van-empty-description-font-size: calc(14px * var(--font-scale, 1));
+}
+
+/* 东方墨玉黑夜风：跟随手机系统深色模式 */
+html.dark {
+  --bg: #121815;
+  --surface: #1A231E;
+  --surface-alt: #222E28;
+  --text: #ECE7DC;
+  --text-muted: #9BA59D;
+  --border: #2C3A32;
+
+  --accent: #4E9F77;
+  --accent-light: #5DB489;
+  --accent-fg: #0D1611;
+  --accent-soft: rgba(78, 159, 119, 0.16);
+  --gold: #D6B46C;
+  --gold-soft: rgba(214, 180, 108, 0.16);
+  --gold-text: #E4C786;
+  --positive: #5EC28E;
+  --danger: #E06C60;
+  --danger-border: rgba(224, 108, 96, 0.42);
+
+  --card-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+  --hero-shadow: 0 14px 30px rgba(0, 0, 0, 0.42);
+
+  --seg-bg: #1F2A24;
+  --progress-track: #27342D;
+  --icon-warm-bg: #2C2922;
+  --icon-warm-fg: #D6C3A5;
+  --dot-pattern: rgba(214, 180, 108, 0.045);
+
+  /* Vant 4 暗色主题令牌同步 */
+  --van-primary-color: #4E9F77;
+  --van-success-color: #5EC28E;
+  --van-danger-color: #E06C60;
+  --van-warning-color: #D6B46C;
+  --van-background: #121815;
+  --van-background-2: #1A231E;
+  --van-background-3: #222E28;
+  --van-text-color: #ECE7DC;
+  --van-text-color-2: #B8C0B9;
+  --van-text-color-3: #808B83;
+  --van-border-color: #2C3A32;
+  --van-active-color: #26332C;
+  --van-cell-background: #1A231E;
+  --van-cell-text-color: #ECE7DC;
+  --van-field-label-color: #C7CDC8;
+  --van-field-input-text-color: #ECE7DC;
+  --van-field-placeholder-text-color: #6E7A72;
+  --van-popup-background: #1A231E;
+  --van-dialog-background: #1A231E;
+  --van-dialog-has-title-message-text-color: #B8C0B9;
+  --van-button-plain-background: #1A231E;
+  --van-button-default-background: #222E28;
+  --van-button-default-color: #ECE7DC;
+  --van-button-default-border-color: #2C3A32;
+  --van-picker-background: #1A231E;
+  --van-picker-option-text-color: #ECE7DC;
+  --van-picker-title-color: #ECE7DC;
+  --van-picker-mask-color: linear-gradient(180deg, rgba(26, 35, 30, 0.92), rgba(26, 35, 30, 0.45)), linear-gradient(0deg, rgba(26, 35, 30, 0.92), rgba(26, 35, 30, 0.45));
+  --van-tabs-nav-background: #121815;
+  --van-tab-active-text-color: #5EC28E;
+  --van-tab-text-color: #9BA59D;
+  --van-tabs-bottom-bar-color: #4E9F77;
+  --van-tabbar-background: rgba(24, 32, 28, 0.96);
+  --van-tabbar-item-active-color: #5EC28E;
+  --van-tabbar-item-text-color: #828E85;
+  --van-radio-label-color: #ECE7DC;
+  --van-radio-border-color: #4A5A50;
+  --van-toast-background: rgba(34, 46, 40, 0.94);
+  --van-toast-text-color: #ECE7DC;
 }
 
 html, body {
@@ -167,7 +244,7 @@ select {
 .seg-control {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  background: #EAE3D5;
+  background: var(--seg-bg);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 3px;

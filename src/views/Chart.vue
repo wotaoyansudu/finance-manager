@@ -27,6 +27,7 @@ import { CanvasRenderer } from 'echarts/renderers'
 import { useProductStore } from '../stores/product'
 import { useAccountStore } from '../stores/account'
 import { calcRemainingDays } from '../utils/calculator'
+import { isDarkMode, onThemeChange } from '../utils/theme'
 
 echarts.use([PieChart, TooltipComponent, CanvasRenderer])
 
@@ -37,6 +38,7 @@ const maturityChart = ref(null)
 
 let assetInstance = null
 let maturityInstance = null
+let unsubscribeTheme = null
 
 const hasData = computed(() => store.holdingProducts.length > 0)
 
@@ -86,11 +88,22 @@ function renderCharts() {
     return
   }
 
+  const dark = isDarkMode()
+  const palette = dark
+    ? ['#4E9F77', '#D6B46C', '#69B39A', '#E06C60', '#B39C72', '#3F8466', '#E5C687', '#7EA88E']
+    : jadeColors
+  const surfaceBg = dark ? '#1A231E' : '#FFFDF8'
+  const labelColor = dark ? '#ECE7DC' : '#1F2A24'
+  const lineColor = dark ? '#4E5E55' : '#C8BFA9'
+  const tooltipOpt = dark
+    ? { backgroundColor: '#222E28', borderColor: '#2C3A32', textStyle: { color: '#ECE7DC' } }
+    : { backgroundColor: '#FFFDF8', borderColor: '#E5DEC9', textStyle: { color: '#1F2A24' } }
+
   const outerLabel = {
     show: true,
     position: 'outside',
     fontSize: 12,
-    color: '#1F2A24',
+    color: labelColor,
     overflow: 'break',
     width: 82,
     lineHeight: 17,
@@ -101,7 +114,7 @@ function renderCharts() {
     formatter: '{d}%',
     fontSize: 12,
     fontWeight: 'bold',
-    color: '#FFFDF8',
+    color: dark ? '#0D1611' : '#FFFDF8',
   }
 
   if (!assetInstance) {
@@ -109,16 +122,16 @@ function renderCharts() {
   }
   const assetData = buildAssetData()
   assetInstance.setOption({
-    color: jadeColors,
-    tooltip: { trigger: 'item', formatter: '{b}: {c} 元 ({d}%)', confine: true },
+    color: palette,
+    tooltip: { trigger: 'item', formatter: '{b}: {c} 元 ({d}%)', confine: true, ...tooltipOpt },
     series: [
       {
         type: 'pie', radius: ['38%', '68%'], center: ['50%', '50%'],
         avoidLabelOverlap: true,
-        itemStyle: { borderColor: '#FFFDF8', borderWidth: 2, borderRadius: 4 },
+        itemStyle: { borderColor: surfaceBg, borderWidth: 2, borderRadius: 4 },
         data: assetData,
         label: { ...outerLabel, formatter: '{b}\n{c} 元' },
-        labelLine: { lineStyle: { color: '#C8BFA9' } },
+        labelLine: { lineStyle: { color: lineColor } },
       },
       {
         type: 'pie', radius: ['38%', '68%'], center: ['50%', '50%'],
@@ -137,16 +150,16 @@ function renderCharts() {
   }
   const maturityData = buildMaturityData()
   maturityInstance.setOption({
-    color: jadeColors.slice(1).concat(jadeColors[0]),
-    tooltip: { trigger: 'item', formatter: '{b}: {c} 个 ({d}%)', confine: true },
+    color: palette.slice(1).concat(palette[0]),
+    tooltip: { trigger: 'item', formatter: '{b}: {c} 个 ({d}%)', confine: true, ...tooltipOpt },
     series: [
       {
         type: 'pie', radius: ['38%', '68%'], center: ['50%', '50%'],
         avoidLabelOverlap: true,
-        itemStyle: { borderColor: '#FFFDF8', borderWidth: 2, borderRadius: 4 },
+        itemStyle: { borderColor: surfaceBg, borderWidth: 2, borderRadius: 4 },
         data: maturityData,
         label: { ...outerLabel, formatter: '{b}\n{c} 笔' },
-        labelLine: { lineStyle: { color: '#C8BFA9' } },
+        labelLine: { lineStyle: { color: lineColor } },
       },
       {
         type: 'pie', radius: ['38%', '68%'], center: ['50%', '50%'],
@@ -180,10 +193,15 @@ onMounted(async () => {
   await nextTick()
   renderCharts()
   window.addEventListener('resize', handleResize)
+  unsubscribeTheme = onThemeChange(() => renderCharts())
 })
 
 onUnmounted(() => {
   window.removeEventListener('resize', handleResize)
+  if (unsubscribeTheme) {
+    unsubscribeTheme()
+    unsubscribeTheme = null
+  }
   disposeCharts()
 })
 </script>

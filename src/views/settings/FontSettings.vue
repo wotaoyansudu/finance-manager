@@ -113,7 +113,7 @@ function selectFontSize(key) {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 6px;
-  background: #EAE3D5;
+  background: var(--seg-bg);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 3px;

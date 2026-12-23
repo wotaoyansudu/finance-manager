@@ -55,10 +55,11 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
+import { ref, onMounted, onUnmounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { showConfirmDialog, showToast } from 'vant'
 import { useProductStore } from './stores/product'
+import { createBackHandler } from './utils/backHandler'
 import {
   isNativePlatform,
   hasPromptedNotification,
@@ -72,9 +73,21 @@ import {
 
 const active = ref(0)
 const route = useRoute()
+const router = useRouter()
 const productStore = useProductStore()
 
+const handleAndroidBack = createBackHandler({
+  getRoute: () => route,
+  router,
+  notify: msg => showToast(msg),
+})
+
+function onAndroidBackEvent() {
+  handleAndroidBack()
+}
+
 onMounted(async () => {
+  window.addEventListener('androidBackButton', onAndroidBackEvent)
   if (!isNativePlatform()) return
 
   const perm = await checkNotificationPermission()
@@ -109,6 +122,10 @@ onMounted(async () => {
     showToast('未获得日历权限，可随时在「设置」中重新开启')
   }
 })
+
+onUnmounted(() => {
+  window.removeEventListener('androidBackButton', onAndroidBackEvent)
+})
 </script>
 
 <style>
@@ -118,7 +135,7 @@ onMounted(async () => {
   flex-direction: column;
   height: 100vh;
   background-color: var(--bg);
-  background-image: radial-gradient(rgba(145, 123, 84, 0.07) 0.7px, transparent 0.7px);
+  background-image: radial-gradient(var(--dot-pattern) 0.7px, transparent 0.7px);
   background-size: 12px 12px;
 }
 .page {

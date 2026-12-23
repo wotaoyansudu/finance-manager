@@ -24,8 +24,8 @@
             <van-switch
               :model-value="notifEnabled"
               size="22px"
-              active-color="#1B4332"
-              inactive-color="#D8D0BE"
+              active-color="var(--accent)"
+              inactive-color="var(--border)"
               @update:model-value="handleToggleNotif"
             />
           </div>

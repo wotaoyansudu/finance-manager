@@ -280,8 +280,8 @@ onMounted(async () => {
   color: var(--positive);
 }
 .menu-icon.is-warm {
-  background: #EFE8DC;
-  color: #5E503F;
+  background: var(--icon-warm-bg);
+  color: var(--icon-warm-fg);
 }
 .menu-icon svg {
   width: 19px;

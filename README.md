@@ -6,7 +6,7 @@
 
 **一款清爽、安静、纯本地离线的银行理财与定期存款管理 Android 应用**
 
-[![Release](https://img.shields.io/badge/Release-v2.1-C9A45C?style=flat-square)](https://github.com/wotaoyansudu/finance-manager/releases)
+[![Release](https://img.shields.io/badge/Release-v2.2-C9A45C?style=flat-square)](https://github.com/wotaoyansudu/finance-manager/releases)
 ![Platform](https://img.shields.io/badge/Android-7.0%2B-1B4332?style=flat-square&logo=android&logoColor=white)
 ![Offline](https://img.shields.io/badge/%E6%95%B0%E6%8D%AE%E5%AD%98%E5%82%A8-%E7%BA%AF%E6%9C%AC%E5%9C%B0%E7%A6%BB%E7%BA%BF-2D6A4F?style=flat-square)
 ![Privacy](https://img.shields.io/badge/%E9%9A%90%E7%A7%81-%E6%97%A0%E5%B9%BF%E5%91%8A%20%C2%B7%20%E9%9B%B6%E4%B8%8A%E4%BC%A0-52796F?style=flat-square)
@@ -22,7 +22,7 @@
 ## ✨ 核心亮点
 
 - **纯本地离线，隐私归你所有**：无需注册账号、不联网、不上传任何云端服务器，所有账户与金额记录仅保存在你的手机本地。
-- **东方暖玉视觉 + 翡翠鎏金图标**：温润宣纸米白与墨绿翡翠配色，配合等宽对齐数字排版与统一顶栏结构，长时间看账也舒缓耐看。
+- **东方暖玉视觉 + 跟随系统黑夜模式**：日间为温润宣纸米白与墨绿翡翠配色，夜间自动跟随手机系统切换为深墨玉护眼配色，状态栏、导航栏与图表同步响应。
 - **系统日历到期通知，彻底清后台也能准时提醒**：支持为每笔在途理财配置多个提醒时间（例如「到期前 5 天 10:00」+「到期当天 09:00」），直接写入手机自带的系统日历通知（无闹钟图标、无需自启动与电池白名单），退出软件、清理后台或重启手机依然准时弹出通知。
 - **自然日历精确计息**：录入本金、年化利率、存入日与期限（支持天 / 月 / 年），自动按银行自然日历推算到期日、预期收益与到期本息。
 - **4 档全局字号调节**：提供「小 (90%) / 标准 (100%) / 大 (112%) / 超大 (124%)」四档整体缩放，长辈使用也能轻松阅读。
@@ -69,7 +69,7 @@
 
 ## 📥 下载与安装
 
-1. 前往本仓库的 [**Releases 页面**](https://github.com/wotaoyansudu/finance-manager/releases) 下载最新版的 `.apk` 安装包（如 `FinanceManager-v2.1-release.apk`）。
+1. 前往本仓库的 [**Releases 页面**](https://github.com/wotaoyansudu/finance-manager/releases) 下载最新版的 `.apk` 安装包（如 `FinanceManager-v2.2-release.apk`）。
 2. 将安装包传至 Android 手机（系统要求 **Android 7.0 及以上**），点击安装；如系统提示，请允许「安装未知来源应用」。
 3. 首次打开应用时，建议点击「允许」授予**通知权限**，随后可在 **设置 → 到期提醒设置** 中定制你习惯的提醒时间并发送 5 秒测试通知验证。
 
@@ -132,6 +132,9 @@
 
 ## 📋 更新记录
 
+- **v2.2**
+  - 新增「东方墨玉」黑夜模式，自动跟随手机系统深浅色切换（无需重启，实时联动 Android 状态栏/导航栏、全部 Vant 组件与 ECharts 统计图表）。
+  - 完善 Android 手机系统返回键与侧滑返回手势适配：优先关闭最顶层弹窗/选择器，二级页面返回上一页，非首页 Tab 返回「概览」首页，首页 2 秒内连按两次返回再退出应用。
 - **v2.1**
   - 彻底重构到期提醒引擎：弃用易被国产系统后台速冻拦截的 `AlarmManager` 本地闹钟，改为原生 **Android 系统日历通知（`CalendarContract` + `METHOD_ALERT`）**，无闹钟图标、无需开启自启动或忽略电池优化，退出软件、清理后台或重启手机均准时弹窗通知。
   - 卸载 `@capacitor/local-notifications` 与旧闹钟服务，大幅精简权限声明；支持增删改产品及修改提醒规则时自动同步清理日历日程，不留冗余。
